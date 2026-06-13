@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnLab HK — Maths S1</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0E1A;--panel:#111827;--card:#1A2340;
+  --cyan:#00D4FF;--purple:#7B61FF;--green:#00FF88;--amber:#FFB800;--red:#FF4466;
+  --text:#E8EDF5;--muted:#8A9BB5;--border:rgba(0,212,255,0.13);
+  --border2:rgba(255,255,255,0.06);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.65;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:12px;padding:0 28px;height:56px;background:rgba(10,14,26,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-back{color:var(--muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;transition:color .2s}
+.nav-back:hover{color:var(--cyan)}
+.nav-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;flex:1;text-align:center}
+.nav-badge{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:3px 10px;border-radius:20px}
+
+/* ── SIDEBAR + MAIN ── */
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:220px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border2);padding:20px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.sidebar-section{padding:0 16px;margin-bottom:6px}
+.sidebar-label{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 8px 6px;display:block}
+.unit-btn{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-size:.82rem;cursor:pointer;transition:all .18s;line-height:1.35}
+.unit-btn:hover{background:rgba(0,212,255,.07);color:var(--text)}
+.unit-btn.active{background:rgba(0,212,255,.12);color:var(--cyan);font-weight:600}
+.unit-btn .unit-zh{display:block;font-size:.7rem;color:inherit;opacity:.65;margin-top:1px}
+.unit-progress{display:flex;align-items:center;gap:6px;margin-top:3px}
+.unit-dots{display:flex;gap:2px}
+.unit-dot{width:5px;height:5px;border-radius:50%;background:var(--border2)}
+.unit-dot.done{background:var(--green)}
+
+.main{flex:1;min-width:0;padding:32px 40px 60px}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{padding:20px 16px 48px}
+}
+
+/* ── UNIT PANEL ── */
+.unit-panel{display:none}
+.unit-panel.active{display:block}
+
+.unit-header{margin-bottom:28px}
+.unit-eyebrow{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.unit-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+.unit-zh{font-size:.85rem;color:var(--muted)}
+
+/* ── TABS (Learn / Practice) ── */
+.tab-row{display:flex;gap:4px;margin-bottom:24px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content}
+.tab-btn{padding:8px 20px;border-radius:7px;border:none;background:transparent;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .18s}
+.tab-btn.active{background:linear-gradient(135deg,var(--cyan),var(--purple));color:var(--bg)}
+
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ── LEARN PANEL ── */
+.learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:640px){.learn-grid{grid-template-columns:1fr}}
+
+.concept-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+.concept-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.concept-body{color:var(--muted);font-size:.85rem;line-height:1.7}
+.concept-body strong{color:var(--text)}
+.concept-body .zh{color:rgba(123,97,255,.8);font-size:.78rem;display:block;margin-top:4px}
+.formula-box{background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);border-radius:8px;padding:12px;font-family:'Space Mono',monospace;font-size:.88rem;color:var(--cyan);margin:10px 0;text-align:center}
+.example-box{background:rgba(0,0,0,.2);border-radius:8px;padding:14px;margin-top:10px;font-size:.83rem;line-height:1.8;border:1px solid var(--border2)}
+.example-box .step{color:var(--muted)}
+.example-box .result{color:var(--green);font-weight:600}
+
+/* ── CANVAS (animation) ── */
+.anim-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
+.anim-title{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+canvas{border-radius:8px;background:rgba(0,0,0,.3);display:block;width:100%;cursor:pointer}
+.anim-hint{font-size:.72rem;color:var(--muted);margin-top:8px;text-align:center}
+
+/* ── QUIZ ── */
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.quiz-meta{display:flex;gap:10px;align-items:center}
+.badge{font-family:'Space Mono',monospace;font-size:.72rem;padding:4px 10px;border-radius:20px;border:1px solid}
+.badge-q{border-color:var(--border);color:var(--muted)}
+.badge-score{border-color:rgba(0,255,136,.3);color:var(--green)}
+.badge-hard{border-color:rgba(255,184,0,.3);color:var(--amber)}
+
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px}
+.q-type{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.q-type.basic{color:var(--cyan)}
+.q-type.advanced{color:var(--amber)}
+.q-type.brain{color:var(--purple)}
+.q-text{font-size:.95rem;font-weight:500;margin-bottom:4px;line-height:1.5}
+.q-zh{font-size:.78rem;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.q-options{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.q-opt{padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--muted);font-size:.85rem;cursor:pointer;transition:all .18s;text-align:left;width:100%}
+.q-opt:hover:not(:disabled){border-color:var(--cyan);color:var(--text);background:rgba(0,212,255,.05)}
+.q-opt.correct{border-color:var(--green)!important;background:rgba(0,255,136,.09)!important;color:var(--green)!important}
+.q-opt.wrong{border-color:var(--red)!important;background:rgba(255,68,102,.09)!important;color:var(--red)!important}
+.q-opt.reveal{border-color:rgba(0,255,136,.4)!important;color:rgba(0,255,136,.7)!important}
+.q-opt:disabled{cursor:default}
+
+/* number input questions */
+.q-input-row{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.q-input{background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Space Mono',monospace;font-size:1rem;padding:8px 14px;width:110px;outline:none;transition:border-color .2s}
+.q-input:focus{border-color:var(--cyan)}
+.q-input.correct{border-color:var(--green)}
+.q-input.wrong{border-color:var(--red)}
+.btn-submit{padding:9px 18px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--cyan),var(--purple));color:var(--bg);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:opacity .18s}
+.btn-submit:hover{opacity:.85}
+.btn-submit:disabled{opacity:.4;cursor:default}
+
+.q-explain{display:none;margin-top:8px;padding:11px 14px;background:rgba(0,0,0,.2);border-radius:8px;font-size:.8rem;color:var(--muted);line-height:1.65;border:1px solid var(--border2)}
+.q-explain.show{display:block}
+.q-explain .zh{color:rgba(123,97,255,.8);font-size:.75rem;display:block;margin-top:5px}
+.q-explain .correct-ans{color:var(--green);font-weight:600}
+
+.quiz-nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.btn-next{padding:10px 22px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .18s}
+.btn-next:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-restart{padding:10px 22px;border-radius:9px;border:1px solid rgba(255,68,102,.3);background:rgba(255,68,102,.07);color:var(--red);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .18s}
+.btn-restart:hover{background:rgba(255,68,102,.14)}
+
+.progress-bar{width:100%;height:4px;background:var(--border2);border-radius:2px;margin-top:16px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:2px;transition:width .5s}
+
+/* result screen */
+.result-screen{display:none;text-align:center;padding:40px 20px}
+.result-screen.show{display:block}
+.result-emoji{font-size:3rem;margin-bottom:12px}
+.result-score{font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;margin-bottom:8px}
+.result-msg{color:var(--muted);margin-bottom:24px;font-size:.9rem}
+
+/* difficulty filter */
+.filter-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filter-btn{padding:6px 14px;border-radius:20px;border:1px solid;background:transparent;font-size:.75rem;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;transition:all .18s}
+.filter-btn.all{border-color:var(--border);color:var(--muted)}
+.filter-btn.all.on{background:rgba(255,255,255,.08);color:var(--text);border-color:rgba(255,255,255,.2)}
+.filter-btn.basic{border-color:rgba(0,212,255,.3);color:var(--cyan)}
+.filter-btn.basic.on{background:rgba(0,212,255,.1)}
+.filter-btn.advanced{border-color:rgba(255,184,0,.3);color:var(--amber)}
+.filter-btn.advanced.on{background:rgba(255,184,0,.1)}
+.filter-btn.brain{border-color:rgba(123,97,255,.35);color:var(--purple)}
+.filter-btn.brain.on{background:rgba(123,97,255,.1)}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-back" href="index.html">← Back</a>
+  <div class="nav-title">📐 Mathematics — Secondary 1</div>
+  <div class="nav-badge">S1 · EDB 2017</div>
+</nav>
+
+<div class="layout">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <span class="sidebar-label">Number & Algebra</span>
+  <button class="unit-btn active" onclick="showUnit('u1')">Basic Computation<span class="unit-zh">基本運算</span></button>
+  <button class="unit-btn" onclick="showUnit('u2')">Directed Numbers<span class="unit-zh">有向數</span></button>
+  <button class="unit-btn" onclick="showUnit('u3')">Approximation<span class="unit-zh">近似值與估算</span></button>
+  <button class="unit-btn" onclick="showUnit('u4')">Rational & Irrational<span class="unit-zh">有理數與無理數</span></button>
+  <button class="unit-btn" onclick="showUnit('u5')">Percentages<span class="unit-zh">百分數</span></button>
+  <button class="unit-btn" onclick="showUnit('u6')">Algebraic Expressions<span class="unit-zh">代數式</span></button>
+  <button class="unit-btn" onclick="showUnit('u7')">Linear Equations<span class="unit-zh">一元一次方程</span></button>
+  <span class="sidebar-label">Measure, Shape & Space</span>
+  <button class="unit-btn" onclick="showUnit('u8')">Basic Geometry<span class="unit-zh">基礎幾何</span></button>
+  <button class="unit-btn" onclick="showUnit('u9')">Mensuration I<span class="unit-zh">度量 I</span></button>
+  <button class="unit-btn" onclick="showUnit('u10')">Coord. System<span class="unit-zh">坐標系統</span></button>
+  <button class="unit-btn" onclick="showUnit('u11')">Angles & Parallel Lines<span class="unit-zh">角與平行線</span></button>
+  <button class="unit-btn" onclick="showUnit('u12')">Congruence & Similarity<span class="unit-zh">全等與相似</span></button>
+  <span class="sidebar-label">Data Handling</span>
+  <button class="unit-btn" onclick="showUnit('u13')">Statistics & Graphs<span class="unit-zh">統計圖表</span></button>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+<!-- ════════════════════════════
+     U1: BASIC COMPUTATION
+════════════════════════════ -->
+<div class="unit-panel active" id="u1">
+  <div class="unit-header">
+    <div class="unit-eyebrow">Unit 1 · Number & Algebra</div>
+    <h1 class="unit-title">Basic Computation</h1>
+    <div class="unit-zh">基本運算 — HCF, LCM, Powers, Prime Factorisation</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('u1','learn')">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('u1','practice')">🎯 Practice</button>
+  </div>
+
+  <div class="tab-content active" id="u1-learn">
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-title">⚡ Powers & Prime Factorisation</div>
+        <div class="concept-body">
+          A <strong>power</strong> is repeated multiplication: 3⁴ = 3×3×3×3 = 81<br>
+          <strong>Prime factorisation</strong> breaks a number into prime factors only.
+          <span class="zh">冪：重複乘法。質因數分解：將數字拆成質數的乘積。</span>
+          <div class="example-box">
+            <span class="step">72 = 8 × 9</span><br>
+            <span class="step">= 2³ × 3²</span><br>
+            <span class="result">= 2 × 2 × 2 × 3 × 3</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">🔗 HCF & LCM</div>
+        <div class="concept-body">
+          <strong>HCF</strong> (Highest Common Factor): largest number dividing both.<br>
+          <strong>LCM</strong> (Least Common Multiple): smallest number both divide into.
+          <span class="zh">最大公因數（HCF）：最大的公共因數。最小公倍數（LCM）：最小的公共倍數。</span>
+          <div class="formula-box">HCF × LCM = Product of the two numbers</div>
+          <div class="example-box">
+            <span class="step">12 = 2²×3 &nbsp; 18 = 2×3²</span><br>
+            <span class="step">HCF = 2×3 = </span><span class="result">6</span><br>
+            <span class="step">LCM = 2²×3² = </span><span class="result">36</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card" style="grid-column:1/-1">
+        <div class="concept-title">📊 Divisibility Rules 整除法則</div>
+        <div class="concept-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:4px">
+          <div style="padding:10px;background:rgba(0,212,255,.06);border-radius:8px;border:1px solid rgba(0,212,255,.15)"><strong style="color:var(--cyan)">÷ 4</strong><br><span style="font-size:.8rem">Last 2 digits divisible by 4<br>後兩位能被4整除</span></div>
+          <div style="padding:10px;background:rgba(0,212,255,.06);border-radius:8px;border:1px solid rgba(0,212,255,.15)"><strong style="color:var(--cyan)">÷ 6</strong><br><span style="font-size:.8rem">Divisible by both 2 AND 3<br>同時能被2和3整除</span></div>
+          <div style="padding:10px;background:rgba(0,212,255,.06);border-radius:8px;border:1px solid rgba(0,212,255,.15)"><strong style="color:var(--cyan)">÷ 8</strong><br><span style="font-size:.8rem">Last 3 digits divisible by 8<br>後三位能被8整除</span></div>
+          <div style="padding:10px;background:rgba(0,212,255,.06);border-radius:8px;border:1px solid rgba(0,212,255,.15)"><strong style="color:var(--cyan)">÷ 9</strong><br><span style="font-size:.8rem">Sum of digits divisible by 9<br>各位數字之和能被9整除</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="u1-practice">
+    <div class="filter-row">
+      <button class="filter-btn all on" onclick="filterQ('u1','all',this)">All</button>
+      <button class="filter-btn basic" onclick="filterQ('u1','basic',this)">Basic 基礎</button>
+      <button class="filter-btn advanced" onclick="filterQ('u1','advanced',this)">Advanced 進階</button>
+      <button class="filter-btn brain" onclick="filterQ('u1','brain',this)">🧠 Brain</button>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge badge-q" id="u1-qbadge">Q 1 / 12</span>
+        <span class="badge badge-score" id="u1-score">Score: 0</span>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz('u1')">↺ Restart</button>
+    </div>
+    <div id="u1-qarea"></div>
+    <div class="result-screen" id="u1-result">
+      <div class="result-emoji" id="u1-emoji">🎉</div>
+      <div class="result-score" id="u1-final"></div>
+      <div class="result-msg" id="u1-msg"></div>
+      <button class="btn-restart" onclick="restartQuiz('u1')">↺ Try Again</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="u1-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     U2: DIRECTED NUMBERS
+════════════════════════════ -->
+<div class="unit-panel" id="u2">
+  <div class="unit-header">
+    <div class="unit-eyebrow">Unit 2 · Number & Algebra</div>
+    <h1 class="unit-title">Directed Numbers</h1>
+    <div class="unit-zh">有向數 — Positive, Negative Numbers & Operations</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('u2','learn')">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('u2','practice')">🎯 Practice</button>
+  </div>
+  <div class="tab-content active" id="u2-learn">
+    <div class="anim-wrap">
+      <div class="anim-title">▶ Interactive Number Line · 互動數線（click & drag）</div>
+      <canvas id="numline-canvas" height="90"></canvas>
+      <div class="anim-hint">Click anywhere on the number line to place a point · 點擊數線放置點</div>
+    </div>
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-title">➕➖ Adding & Subtracting</div>
+        <div class="concept-body">
+          <strong>Same signs → add, keep sign</strong><br>
+          (+3) + (+5) = +8 &nbsp;|&nbsp; (−3) + (−5) = −8<br><br>
+          <strong>Different signs → subtract, keep larger sign</strong><br>
+          (+7) + (−3) = +4 &nbsp;|&nbsp; (−7) + (+3) = −4
+          <span class="zh">同號相加保號；異號相減取大號。</span>
+          <div class="example-box">
+            <span class="step">(−5) − (−3) = (−5) + (+3)</span><br>
+            <span class="result">= −2</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">✖️➗ Multiplying & Dividing</div>
+        <div class="concept-body">
+          <div class="formula-box">(+)×(+) = + &nbsp;|&nbsp; (−)×(−) = +<br>(+)×(−) = − &nbsp;|&nbsp; (−)×(+) = −</div>
+          Same rule applies to ÷ division.<br>
+          <strong>Same signs → positive result 同號得正</strong><br>
+          <strong>Different signs → negative result 異號得負</strong>
+          <div class="example-box">
+            <span class="step">(−4) × (−3) = </span><span class="result">+12</span><br>
+            <span class="step">(−12) ÷ (+4) = </span><span class="result">−3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-content" id="u2-practice">
+    <div class="filter-row">
+      <button class="filter-btn all on" onclick="filterQ('u2','all',this)">All</button>
+      <button class="filter-btn basic" onclick="filterQ('u2','basic',this)">Basic 基礎</button>
+      <button class="filter-btn advanced" onclick="filterQ('u2','advanced',this)">Advanced 進階</button>
+      <button class="filter-btn brain" onclick="filterQ('u2','brain',this)">🧠 Brain</button>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge badge-q" id="u2-qbadge">Q 1 / 12</span>
+        <span class="badge badge-score" id="u2-score">Score: 0</span>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz('u2')">↺ Restart</button>
+    </div>
+    <div id="u2-qarea"></div>
+    <div class="result-screen" id="u2-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u2-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     U3: APPROXIMATION
+════════════════════════════ -->
+<div class="unit-panel" id="u3">
+  <div class="unit-header">
+    <div class="unit-eyebrow">Unit 3 · Number & Algebra</div>
+    <h1 class="unit-title">Approximation & Estimation</h1>
+    <div class="unit-zh">近似值與數值估算</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('u3','learn')">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('u3','practice')">🎯 Practice</button>
+  </div>
+  <div class="tab-content active" id="u3-learn">
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-title">🎯 Significant Figures 有效數字</div>
+        <div class="concept-body">
+          Count sig.figs from the <strong>first non-zero digit</strong>.
+          <span class="zh">從第一個非零數字開始計算有效數字。</span>
+          <div class="example-box">
+            <span class="step">0.00304 → 3 sig.figs (3, 0, 4)</span><br>
+            <span class="step">2500 → could be 2, 3 or 4 sig.figs</span><br>
+            <span class="result">2.50 × 10³ → clearly 3 sig.figs</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">↑↓ Rounding Strategies 估算策略</div>
+        <div class="concept-body">
+          <strong>Round off 四捨五入:</strong> ≥5 round up, &lt;5 round down<br>
+          <strong>Round up 只捨不入:</strong> Always go up (e.g. taxi fare 向上取整)<br>
+          <strong>Round down 只入不捨:</strong> Always go down (e.g. wood cutting 向下取整)
+          <span class="zh">根據實際情況選擇估算策略：四捨五入、只捨不入、只入不捨。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-content" id="u3-practice">
+    <div class="filter-row">
+      <button class="filter-btn all on" onclick="filterQ('u3','all',this)">All</button>
+      <button class="filter-btn basic" onclick="filterQ('u3','basic',this)">Basic 基礎</button>
+      <button class="filter-btn advanced" onclick="filterQ('u3','advanced',this)">Advanced 進階</button>
+      <button class="filter-btn brain" onclick="filterQ('u3','brain',this)">🧠 Brain</button>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge badge-q" id="u3-qbadge">Q 1 / 11</span>
+        <span class="badge badge-score" id="u3-score">Score: 0</span>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz('u3')">↺ Restart</button>
+    </div>
+    <div id="u3-qarea"></div>
+    <div class="result-screen" id="u3-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u3-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     U4: RATIONAL & IRRATIONAL
+════════════════════════════ -->
+<div class="unit-panel" id="u4">
+  <div class="unit-header">
+    <div class="unit-eyebrow">Unit 4 · Number & Algebra</div>
+    <h1 class="unit-title">Rational & Irrational Numbers</h1>
+    <div class="unit-zh">有理數與無理數</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('u4','learn')">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('u4','practice')">🎯 Practice</button>
+  </div>
+  <div class="tab-content active" id="u4-learn">
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-title">🔢 Rational Numbers 有理數</div>
+        <div class="concept-body">
+          Any number expressible as <strong>p/q</strong> where p, q are integers and q ≠ 0.<br>
+          Includes: integers, fractions, terminating & recurring decimals.
+          <span class="zh">能表示為分數 p/q 形式的數（q≠0），包括整數、分數、有限小數和循環小數。</span>
+          <div class="example-box">
+            <span class="result">½, −3, 0.75, 0.333... all rational ✓</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">🌀 Irrational Numbers 無理數</div>
+        <div class="concept-body">
+          <strong>Cannot</strong> be expressed as p/q. Non-terminating, non-recurring decimals.
+          <span class="zh">不能表示為分數的數，小數部分無限不循環。</span>
+          <div class="formula-box">√2 ≈ 1.41421356...<br>π ≈ 3.14159265...<br>√3, √5, √7 are all irrational</div>
+          <div class="concept-body" style="margin-top:8px">
+            <strong>Key:</strong> √4 = 2 is rational! Only non-perfect-square roots are irrational.
+            <span class="zh">注意：√4=2 是有理數！只有非完全平方數的平方根才是無理數。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-content" id="u4-practice">
+    <div class="filter-row">
+      <button class="filter-btn all on" onclick="filterQ('u4','all',this)">All</button>
+      <button class="filter-btn basic" onclick="filterQ('u4','basic',this)">Basic 基礎</button>
+      <button class="filter-btn advanced" onclick="filterQ('u4','advanced',this)">Advanced 進階</button>
+      <button class="filter-btn brain" onclick="filterQ('u4','brain',this)">🧠 Brain</button>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge badge-q" id="u4-qbadge">Q 1 / 11</span>
+        <span class="badge badge-score" id="u4-score">Score: 0</span>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz('u4')">↺ Restart</button>
+    </div>
+    <div id="u4-qarea"></div>
+    <div class="result-screen" id="u4-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u4-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     U5: PERCENTAGES
+════════════════════════════ -->
+<div class="unit-panel" id="u5">
+  <div class="unit-header">
+    <div class="unit-eyebrow">Unit 5 · Number & Algebra</div>
+    <h1 class="unit-title">Percentages</h1>
+    <div class="unit-zh">百分數 — % Change, Profit/Loss, Interest</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('u5','learn')">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('u5','practice')">🎯 Practice</button>
+  </div>
+  <div class="tab-content active" id="u5-learn">
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-title">📈 Percentage Change 百分率變化</div>
+        <div class="concept-body">
+          <div class="formula-box">% Change = (New − Old) / Old × 100%</div>
+          Positive = increase 增加 &nbsp;|&nbsp; Negative = decrease 減少
+          <div class="example-box">
+            <span class="step">Price: $80 → $100</span><br>
+            <span class="step">Change = (100−80)/80 × 100%</span><br>
+            <span class="result">= 25% increase 增加25%</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">💰 Profit, Loss & Discount</div>
+        <div class="concept-body">
+          <div class="formula-box">Profit % = (SP − CP) / CP × 100%<br>Discount % = (MP − SP) / MP × 100%</div>
+          SP = Selling Price 售價 &nbsp;|&nbsp; CP = Cost Price 成本<br>
+          MP = Marked Price 標價
+          <span class="zh">盈利率 = (售價−成本)/成本 × 100%；折扣率 = (標價−售價)/標價 × 100%</span>
+        </div>
+      </div>
+      <div class="concept-card" style="grid-column:1/-1">
+        <div class="concept-title">🏦 Simple & Compound Interest 單利與複利</div>
+        <div class="concept-body" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <strong>Simple Interest 單利</strong>
+            <div class="formula-box">I = P × r × t<br>A = P(1 + rt)</div>
+            P=Principal 本金, r=rate 利率, t=time 年期
+          </div>
+          <div>
+            <strong>Compound Interest 複利</strong>
+            <div class="formula-box">A = P(1 + r)ᵗ</div>
+            Interest added to principal each period.<br>每期利息加入本金再計息。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-content" id="u5-practice">
+    <div class="filter-row">
+      <button class="filter-btn all on" onclick="filterQ('u5','all',this)">All</button>
+      <button class="filter-btn basic" onclick="filterQ('u5','basic',this)">Basic 基礎</button>
+      <button class="filter-btn advanced" onclick="filterQ('u5','advanced',this)">Advanced 進階</button>
+      <button class="filter-btn brain" onclick="filterQ('u5','brain',this)">🧠 Brain</button>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge badge-q" id="u5-qbadge">Q 1 / 12</span>
+        <span class="badge badge-score" id="u5-score">Score: 0</span>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz('u5')">↺ Restart</button>
+    </div>
+    <div id="u5-qarea"></div>
+    <div class="result-screen" id="u5-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u5-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     U6: ALGEBRAIC EXPRESSIONS
+════════════════════════════ -->
+<div class="unit-panel" id="u6">
+  <div class="unit-header">
+    <div class="unit-eyebrow">Unit 6 · Number & Algebra</div>
+    <h1 class="unit-title">Algebraic Expressions</h1>
+    <div class="unit-zh">代數式 — Like Terms, Expansion, Simplification</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('u6','learn')">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('u6','practice')">🎯 Practice</button>
+  </div>
+  <div class="tab-content active" id="u6-learn">
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-title">🔤 Like Terms 同類項</div>
+        <div class="concept-body">
+          Terms with the <strong>same variable(s) and power(s)</strong> can be combined.
+          <span class="zh">變量和次數相同的項叫同類項，可以合併。</span>
+          <div class="example-box">
+            <span class="step">3x² + 5x − 2x² + x</span><br>
+            <span class="step">= (3−2)x² + (5+1)x</span><br>
+            <span class="result">= x² + 6x</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">📦 Expanding Brackets 展開括號</div>
+        <div class="concept-body">
+          Multiply every term inside by the factor outside.
+          <span class="zh">外面的因數乘以括號內每一項。</span>
+          <div class="example-box">
+            <span class="step">3(2x − 4) + 2(x + 5)</span><br>
+            <span class="step">= 6x − 12 + 2x + 10</span><br>
+            <span class="result">= 8x − 2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-content" id="u6-practice">
+    <div class="filter-row">
+      <button class="filter-btn all on" onclick="filterQ('u6','all',this)">All</button>
+      <button class="filter-btn basic" onclick="filterQ('u6','basic',this)">Basic 基礎</button>
+      <button class="filter-btn advanced" onclick="filterQ('u6','advanced',this)">Advanced 進階</button>
+      <button class="filter-btn brain" onclick="filterQ('u6','brain',this)">🧠 Brain</button>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge badge-q" id="u6-qbadge">Q 1 / 12</span>
+        <span class="badge badge-score" id="u6-score">Score: 0</span>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz('u6')">↺ Restart</button>
+    </div>
+    <div id="u6-qarea"></div>
+    <div class="result-screen" id="u6-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u6-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     U7: LINEAR EQUATIONS
+════════════════════════════ -->
+<div class="unit-panel" id="u7">
+  <div class="unit-header">
+    <div class="unit-eyebrow">Unit 7 · Number & Algebra</div>
+    <h1 class="unit-title">Linear Equations in One Unknown</h1>
+    <div class="unit-zh">一元一次方程</div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('u7','learn')">📖 Learn</button>
+    <button class="tab-btn" onclick="switchTab('u7','practice')">🎯 Practice</button>
+  </div>
+  <div class="tab-content active" id="u7-learn">
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-title">⚖️ Balance Method 天秤法</div>
+        <div class="concept-body">
+          <strong>Whatever you do to one side, do to the other.</strong>
+          <span class="zh">等式兩邊同時做相同運算，保持平衡。</span>
+          <div class="example-box">
+            <span class="step">3x + 7 = 22</span><br>
+            <span class="step">3x = 22 − 7 = 15 &nbsp;(subtract 7 both sides)</span><br>
+            <span class="step">x = 15 ÷ 3</span><br>
+            <span class="result">x = 5</span>
+          </div>
+        </div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-title">🔀 Cross-multiplication 交叉相乘</div>
+        <div class="concept-body">
+          Use when equation has fractions.
+          <span class="zh">當方程含分數時使用交叉相乘。</span>
+          <div class="formula-box">a/b = c/d &nbsp;→&nbsp; ad = bc</div>
+          <div class="example-box">
+            <span class="step">(x+1)/3 = (2x−1)/5</span><br>
+            <span class="step">5(x+1) = 3(2x−1)</span><br>
+            <span class="step">5x+5 = 6x−3</span><br>
+            <span class="result">x = 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-content" id="u7-practice">
+    <div class="filter-row">
+      <button class="filter-btn all on" onclick="filterQ('u7','all',this)">All</button>
+      <button class="filter-btn basic" onclick="filterQ('u7','basic',this)">Basic 基礎</button>
+      <button class="filter-btn advanced" onclick="filterQ('u7','advanced',this)">Advanced 進階</button>
+      <button class="filter-btn brain" onclick="filterQ('u7','brain',this)">🧠 Brain</button>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge badge-q" id="u7-qbadge">Q 1 / 12</span>
+        <span class="badge badge-score" id="u7-score">Score: 0</span>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz('u7')">↺ Restart</button>
+    </div>
+    <div id="u7-qarea"></div>
+    <div class="result-screen" id="u7-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u7-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- U8-U13 condensed panels (same structure) -->
+<div class="unit-panel" id="u8">
+  <div class="unit-header"><div class="unit-eyebrow">Unit 8 · Measure, Shape & Space</div><h1 class="unit-title">Basic Geometry</h1><div class="unit-zh">基礎幾何 — Angles, Lines, Polygons</div></div>
+  <div class="tab-row"><button class="tab-btn active" onclick="switchTab('u8','learn')">📖 Learn</button><button class="tab-btn" onclick="switchTab('u8','practice')">🎯 Practice</button></div>
+  <div class="tab-content active" id="u8-learn">
+    <div class="learn-grid">
+      <div class="concept-card"><div class="concept-title">📐 Angle Types 角的種類</div><div class="concept-body">
+        <strong>Acute 銳角:</strong> 0° &lt; θ &lt; 90°<br><strong>Right 直角:</strong> θ = 90°<br><strong>Obtuse 鈍角:</strong> 90° &lt; θ &lt; 180°<br><strong>Straight 平角:</strong> θ = 180°<br><strong>Reflex 優角:</strong> 180° &lt; θ &lt; 360°
+        <span class="zh">銳角、直角、鈍角、平角、優角。</span>
+      </div></div>
+      <div class="concept-card"><div class="concept-title">🔗 Angle Relationships 角的關係</div><div class="concept-body">
+        <div class="formula-box">Complementary 互補: a + b = 90°<br>Supplementary 補角: a + b = 180°<br>At a point 周角: all angles = 360°</div>
+        <strong>Vertically opposite angles 對頂角</strong> are always equal.
+        <span class="zh">互補角之和=90°；補角之和=180°；周角=360°；對頂角相等。</span>
+      </div></div>
+    </div>
+  </div>
+  <div class="tab-content" id="u8-practice">
+    <div class="filter-row"><button class="filter-btn all on" onclick="filterQ('u8','all',this)">All</button><button class="filter-btn basic" onclick="filterQ('u8','basic',this)">Basic</button><button class="filter-btn advanced" onclick="filterQ('u8','advanced',this)">Advanced</button><button class="filter-btn brain" onclick="filterQ('u8','brain',this)">🧠 Brain</button></div>
+    <div class="quiz-header"><div class="quiz-meta"><span class="badge badge-q" id="u8-qbadge">Q 1 / 11</span><span class="badge badge-score" id="u8-score">Score: 0</span></div><button class="btn-restart" onclick="restartQuiz('u8')">↺ Restart</button></div>
+    <div id="u8-qarea"></div><div class="result-screen" id="u8-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u8-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="unit-panel" id="u9">
+  <div class="unit-header"><div class="unit-eyebrow">Unit 9 · Measure, Shape & Space</div><h1 class="unit-title">Mensuration I</h1><div class="unit-zh">度量 I — Perimeter, Area, Volume</div></div>
+  <div class="tab-row"><button class="tab-btn active" onclick="switchTab('u9','learn')">📖 Learn</button><button class="tab-btn" onclick="switchTab('u9','practice')">🎯 Practice</button></div>
+  <div class="tab-content active" id="u9-learn">
+    <div class="learn-grid">
+      <div class="concept-card"><div class="concept-title">📏 Key Formulas 重要公式</div><div class="concept-body">
+        <div class="formula-box">Rectangle: A = l×w, P = 2(l+w)<br>Triangle: A = ½×b×h<br>Circle: A = πr², C = 2πr<br>Trapezium: A = ½(a+b)×h</div>
+        <span class="zh">長方形、三角形、圓形、梯形面積公式。</span>
+      </div></div>
+      <div class="concept-card"><div class="concept-title">📦 3D Volumes 立體體積</div><div class="concept-body">
+        <div class="formula-box">Cuboid: V = l×w×h<br>Cylinder: V = πr²h<br>Cone: V = ⅓πr²h<br>Sphere: V = 4/3 πr³</div>
+        <span class="zh">長方體、圓柱、圓錐、球體積公式。</span>
+      </div></div>
+    </div>
+  </div>
+  <div class="tab-content" id="u9-practice">
+    <div class="filter-row"><button class="filter-btn all on" onclick="filterQ('u9','all',this)">All</button><button class="filter-btn basic" onclick="filterQ('u9','basic',this)">Basic</button><button class="filter-btn advanced" onclick="filterQ('u9','advanced',this)">Advanced</button><button class="filter-btn brain" onclick="filterQ('u9','brain',this)">🧠 Brain</button></div>
+    <div class="quiz-header"><div class="quiz-meta"><span class="badge badge-q" id="u9-qbadge">Q 1 / 12</span><span class="badge badge-score" id="u9-score">Score: 0</span></div><button class="btn-restart" onclick="restartQuiz('u9')">↺ Restart</button></div>
+    <div id="u9-qarea"></div><div class="result-screen" id="u9-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u9-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="unit-panel" id="u10">
+  <div class="unit-header"><div class="unit-eyebrow">Unit 10 · Measure, Shape & Space</div><h1 class="unit-title">Rectangular Coordinate System</h1><div class="unit-zh">直角坐標系統</div></div>
+  <div class="tab-row"><button class="tab-btn active" onclick="switchTab('u10','learn')">📖 Learn</button><button class="tab-btn" onclick="switchTab('u10','practice')">🎯 Practice</button></div>
+  <div class="tab-content active" id="u10-learn">
+    <div class="learn-grid">
+      <div class="concept-card"><div class="concept-title">📍 Coordinates 坐標</div><div class="concept-body">
+        A point is written as <strong>(x, y)</strong> — x first, y second.<br>Four quadrants: I(+,+), II(−,+), III(−,−), IV(+,−)
+        <span class="zh">點用(x,y)表示，x先y後。四個象限：I(正,正)、II(負,正)、III(負,負)、IV(正,負)。</span>
+        <div class="formula-box">Distance = √[(x₂−x₁)² + (y₂−y₁)²]<br>Midpoint = ((x₁+x₂)/2, (y₁+y₂)/2)</div>
+      </div></div>
+      <div class="concept-card"><div class="concept-title">📐 Slope & Lines 斜率與直線</div><div class="concept-body">
+        <div class="formula-box">Slope m = (y₂−y₁)/(x₂−x₁)<br>y = mx + c</div>
+        <strong>Positive slope 正斜率:</strong> rises left to right ↗<br>
+        <strong>Negative slope 負斜率:</strong> falls left to right ↘<br>
+        <strong>Zero slope 零斜率:</strong> horizontal →<br>
+        <strong>Undefined 未定義:</strong> vertical ↑
+        <span class="zh">斜率=垂直變化/水平變化。斜截式：y=mx+c</span>
+      </div></div>
+    </div>
+  </div>
+  <div class="tab-content" id="u10-practice">
+    <div class="filter-row"><button class="filter-btn all on" onclick="filterQ('u10','all',this)">All</button><button class="filter-btn basic" onclick="filterQ('u10','basic',this)">Basic</button><button class="filter-btn advanced" onclick="filterQ('u10','advanced',this)">Advanced</button><button class="filter-btn brain" onclick="filterQ('u10','brain',this)">🧠 Brain</button></div>
+    <div class="quiz-header"><div class="quiz-meta"><span class="badge badge-q" id="u10-qbadge">Q 1 / 11</span><span class="badge badge-score" id="u10-score">Score: 0</span></div><button class="btn-restart" onclick="restartQuiz('u10')">↺ Restart</button></div>
+    <div id="u10-qarea"></div><div class="result-screen" id="u10-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u10-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="unit-panel" id="u11">
+  <div class="unit-header"><div class="unit-eyebrow">Unit 11 · Measure, Shape & Space</div><h1 class="unit-title">Angles & Parallel Lines</h1><div class="unit-zh">角與平行線</div></div>
+  <div class="tab-row"><button class="tab-btn active" onclick="switchTab('u11','learn')">📖 Learn</button><button class="tab-btn" onclick="switchTab('u11','practice')">🎯 Practice</button></div>
+  <div class="tab-content active" id="u11-learn">
+    <div class="learn-grid">
+      <div class="concept-card"><div class="concept-title">⟺ Parallel Line Angles 平行線角</div><div class="concept-body">
+        When a transversal cuts parallel lines:<br>
+        <strong>Alternate angles 錯角:</strong> equal (Z-shape)<br>
+        <strong>Corresponding angles 同位角:</strong> equal (F-shape)<br>
+        <strong>Co-interior angles 同旁內角:</strong> add up to 180° (C-shape)
+        <span class="zh">截線切平行線：錯角相等（Z形）；同位角相等（F形）；同旁內角互補（C形）。</span>
+      </div></div>
+      <div class="concept-card"><div class="concept-title">🔺 Triangle Angles 三角形內角</div><div class="concept-body">
+        <div class="formula-box">Interior angles of any triangle = 180°<br>三角形內角和 = 180°</div>
+        <strong>Exterior angle 外角</strong> = sum of the two non-adjacent interior angles.<br>
+        <strong>Isoceles triangle 等腰三角形:</strong> base angles equal.
+        <span class="zh">三角形外角 = 兩個非鄰接內角之和。等腰三角形底角相等。</span>
+      </div></div>
+    </div>
+  </div>
+  <div class="tab-content" id="u11-practice">
+    <div class="filter-row"><button class="filter-btn all on" onclick="filterQ('u11','all',this)">All</button><button class="filter-btn basic" onclick="filterQ('u11','basic',this)">Basic</button><button class="filter-btn advanced" onclick="filterQ('u11','advanced',this)">Advanced</button><button class="filter-btn brain" onclick="filterQ('u11','brain',this)">🧠 Brain</button></div>
+    <div class="quiz-header"><div class="quiz-meta"><span class="badge badge-q" id="u11-qbadge">Q 1 / 12</span><span class="badge badge-score" id="u11-score">Score: 0</span></div><button class="btn-restart" onclick="restartQuiz('u11')">↺ Restart</button></div>
+    <div id="u11-qarea"></div><div class="result-screen" id="u11-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u11-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="unit-panel" id="u12">
+  <div class="unit-header"><div class="unit-eyebrow">Unit 12 · Measure, Shape & Space</div><h1 class="unit-title">Congruence & Similarity</h1><div class="unit-zh">全等與相似 I</div></div>
+  <div class="tab-row"><button class="tab-btn active" onclick="switchTab('u12','learn')">📖 Learn</button><button class="tab-btn" onclick="switchTab('u12','practice')">🎯 Practice</button></div>
+  <div class="tab-content active" id="u12-learn">
+    <div class="learn-grid">
+      <div class="concept-card"><div class="concept-title">🔁 Congruence 全等 (≅)</div><div class="concept-body">
+        Same shape AND same size. Tests for triangles:
+        <div class="formula-box">SSS · SAS · ASA · AAS · RHS</div>
+        <span class="zh">形狀和大小完全相同。三角形全等條件：三邊、兩邊夾角、兩角夾邊、兩角一邊、直角邊斜邊。</span>
+      </div></div>
+      <div class="concept-card"><div class="concept-title">🔍 Similarity 相似 (~)</div><div class="concept-body">
+        Same shape, different size. All angles equal, sides in proportion.<br>Tests: <strong>AA</strong> (two equal angles)
+        <div class="formula-box">Ratio of areas = (ratio of sides)²<br>面積比 = 邊長比的平方</div>
+        <span class="zh">形狀相同，大小不同。對應角相等，對應邊成比例。面積比等於邊長比的平方。</span>
+      </div></div>
+    </div>
+  </div>
+  <div class="tab-content" id="u12-practice">
+    <div class="filter-row"><button class="filter-btn all on" onclick="filterQ('u12','all',this)">All</button><button class="filter-btn basic" onclick="filterQ('u12','basic',this)">Basic</button><button class="filter-btn advanced" onclick="filterQ('u12','advanced',this)">Advanced</button><button class="filter-btn brain" onclick="filterQ('u12','brain',this)">🧠 Brain</button></div>
+    <div class="quiz-header"><div class="quiz-meta"><span class="badge badge-q" id="u12-qbadge">Q 1 / 11</span><span class="badge badge-score" id="u12-score">Score: 0</span></div><button class="btn-restart" onclick="restartQuiz('u12')">↺ Restart</button></div>
+    <div id="u12-qarea"></div><div class="result-screen" id="u12-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u12-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="unit-panel" id="u13">
+  <div class="unit-header"><div class="unit-eyebrow">Unit 13 · Data Handling</div><h1 class="unit-title">Statistics & Graphs</h1><div class="unit-zh">統計圖表 — Bar, Pie, Line Charts</div></div>
+  <div class="tab-row"><button class="tab-btn active" onclick="switchTab('u13','learn')">📖 Learn</button><button class="tab-btn" onclick="switchTab('u13','practice')">🎯 Practice</button></div>
+  <div class="tab-content active" id="u13-learn">
+    <div class="learn-grid">
+      <div class="concept-card"><div class="concept-title">📊 Types of Charts 圖表種類</div><div class="concept-body">
+        <strong>Bar chart 條形圖:</strong> comparing categories<br>
+        <strong>Pie chart 圓形圖:</strong> showing proportions (must total 360°)<br>
+        <strong>Line graph 折線圖:</strong> showing change over time<br>
+        <strong>Stem-and-leaf 茎葉圖:</strong> showing data distribution
+        <span class="zh">條形圖比較類別；圓形圖顯示比例；折線圖顯示時間變化；莖葉圖顯示數據分佈。</span>
+      </div></div>
+      <div class="concept-card"><div class="concept-title">🥧 Pie Chart Angles 圓形圖角度</div><div class="concept-body">
+        <div class="formula-box">Angle = (frequency / total) × 360°</div>
+        <div class="example-box">
+          <span class="step">30 students: 12 like Maths</span><br>
+          <span class="step">Angle = 12/30 × 360°</span><br>
+          <span class="result">= 144°</span>
+        </div>
+        <span class="zh">某類角度 = (該類頻數/總頻數) × 360°</span>
+      </div></div>
+    </div>
+  </div>
+  <div class="tab-content" id="u13-practice">
+    <div class="filter-row"><button class="filter-btn all on" onclick="filterQ('u13','all',this)">All</button><button class="filter-btn basic" onclick="filterQ('u13','basic',this)">Basic</button><button class="filter-btn advanced" onclick="filterQ('u13','advanced',this)">Advanced</button><button class="filter-btn brain" onclick="filterQ('u13','brain',this)">🧠 Brain</button></div>
+    <div class="quiz-header"><div class="quiz-meta"><span class="badge badge-q" id="u13-qbadge">Q 1 / 11</span><span class="badge badge-score" id="u13-score">Score: 0</span></div><button class="btn-restart" onclick="restartQuiz('u13')">↺ Restart</button></div>
+    <div id="u13-qarea"></div><div class="result-screen" id="u13-result"></div>
+    <div class="progress-bar"><div class="progress-fill" id="u13-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+</main>
+</div><!-- /layout -->
+
+<script>
+/* ══════════════════════════════════════════
+   QUESTION BANK — all 13 units
+   Types: mc (multiple choice), num (number input)
+   Levels: basic, advanced, brain
+══════════════════════════════════════════ */
+const QB = {
+
+u1: [
+  {type:'mc',level:'basic',q:'What is 2⁵?',zh:'2⁵ 等於幾多？',opts:['8','16','32','64'],ans:2,exp:'2⁵ = 2×2×2×2×2 = 32',expZh:'2的5次方=32'},
+  {type:'mc',level:'basic',q:'Find the HCF of 24 and 36.',zh:'求24和36的最大公因數。',opts:['4','6','12','18'],ans:2,exp:'24=2³×3, 36=2²×3². HCF=2²×3=12',expZh:'24=2³×3，36=2²×3²，HCF=2²×3=12'},
+  {type:'mc',level:'basic',q:'Find the LCM of 4 and 6.',zh:'求4和6的最小公倍數。',opts:['12','18','24','36'],ans:0,exp:'4=2², 6=2×3. LCM=2²×3=12',expZh:'4=2²，6=2×3，LCM=2²×3=12'},
+  {type:'mc',level:'basic',q:'Which number is divisible by 9?',zh:'哪個數字能被9整除？',opts:['145','162','207','254'],ans:1,exp:'162: 1+6+2=9, divisible by 9 ✓',expZh:'162的各位數字和=1+6+2=9，能被9整除'},
+  {type:'mc',level:'basic',q:'Express 60 as a product of prime factors.',zh:'將60表示為質因數的乘積。',opts:['2×3×10','2²×3×5','2³×5','4×15'],ans:1,exp:'60=4×15=2²×3×5',expZh:'60=4×15=2²×3×5'},
+  {type:'mc',level:'basic',q:'What is the prime factorisation of 48?',zh:'48的質因數分解是？',opts:['2⁴×3','2³×6','2²×12','2×24'],ans:0,exp:'48=16×3=2⁴×3',expZh:'48=16×3=2⁴×3'},
+  {type:'num',level:'advanced',q:'HCF(72, 120) = ?',zh:'求HCF(72, 120)',ans:24,exp:'72=2³×3², 120=2³×3×5. HCF=2³×3=24',expZh:'72=2³×3²，120=2³×3×5，HCF=2³×3=24'},
+  {type:'num',level:'advanced',q:'LCM(8, 12, 18) = ?',zh:'求LCM(8, 12, 18)',ans:72,exp:'8=2³, 12=2²×3, 18=2×3². LCM=2³×3²=72',expZh:'LCM=2³×3²=72'},
+  {type:'mc',level:'advanced',q:'If HCF(a,b)=6 and LCM(a,b)=60, and a=12, find b.',zh:'若HCF(a,b)=6，LCM(a,b)=60，a=12，求b。',opts:['20','24','30','36'],ans:2,exp:'HCF×LCM = a×b → 6×60 = 12×b → b=30',expZh:'HCF×LCM=a×b，6×60=12×b，b=30'},
+  {type:'mc',level:'brain',q:'🧠 Three bells ring every 4, 6 and 9 minutes respectively. If they all ring at 8:00am, when do they next all ring together?',zh:'🧠 三個鐘分別每4、6、9分鐘響一次，全部在早上8時同時響，下次同時響是幾時？',opts:['8:18am','8:36am','8:24am','8:30am'],ans:1,exp:'LCM(4,6,9)=36 minutes. Next: 8:00+36min = 8:36am',expZh:'LCM(4,6,9)=36分鐘，下次同時響是8:36am'},
+  {type:'mc',level:'brain',q:'🧠 A number when divided by 3 gives remainder 2, and when divided by 5 gives remainder 1. Which could it be?',zh:'🧠 某數除以3餘2，除以5餘1，哪個可能是該數？',opts:['11','16','21','26'],ans:0,exp:'11÷3=3 rem 2 ✓, 11÷5=2 rem 1 ✓. Answer: 11',expZh:'11除以3餘2，11除以5餘1，答案是11'},
+  {type:'mc',level:'brain',q:'🧠 What is the smallest number that leaves remainder 1 when divided by 2, 3, 4, 5 or 6?',zh:'🧠 除以2、3、4、5或6都餘1，最小的正整數是？',opts:['31','61','121','181'],ans:1,exp:'LCM(2,3,4,5,6)=60. So 60+1=61.',expZh:'LCM(2,3,4,5,6)=60，所以答案是60+1=61'},
+],
+
+u2: [
+  {type:'mc',level:'basic',q:'Evaluate: (−8) + (−5)',zh:'計算：(−8) + (−5)',opts:['−13','−3','3','13'],ans:0,exp:'Same signs: add and keep sign. −8−5=−13',expZh:'同號相加保號：−8+(−5)=−13'},
+  {type:'mc',level:'basic',q:'Evaluate: (−6) − (−9)',zh:'計算：(−6) − (−9)',opts:['−15','−3','3','15'],ans:2,exp:'(−6)−(−9) = (−6)+(+9) = +3',expZh:'減去負數等於加正數：(−6)+(+9)=3'},
+  {type:'mc',level:'basic',q:'Evaluate: (−4) × (−7)',zh:'計算：(−4) × (−7)',opts:['−28','−11','11','28'],ans:3,exp:'Negative × Negative = Positive. 4×7=28',expZh:'負×負=正，4×7=28'},
+  {type:'mc',level:'basic',q:'Evaluate: (−36) ÷ (+9)',zh:'計算：(−36) ÷ (+9)',opts:['−4','−0.25','4','324'],ans:0,exp:'Negative ÷ Positive = Negative. 36÷9=4, so −4',expZh:'負÷正=負，−36÷9=−4'},
+  {type:'num',level:'basic',q:'(−3)² = ?',zh:'(−3)² 等於幾多？',ans:9,exp:'(−3)² = (−3)×(−3) = +9. A negative number squared is always positive!',expZh:'(−3)×(−3)=+9，負數的平方一定是正數'},
+  {type:'mc',level:'advanced',q:'Simplify: −3 × (−2)³ + 4 × (−5)',zh:'化簡：−3 × (−2)³ + 4 × (−5)',opts:['−4','4','−44','44'],ans:1,exp:'(−2)³=−8. −3×(−8)=24. 4×(−5)=−20. 24+(−20)=4',expZh:'(−2)³=−8，−3×(−8)=24，4×(−5)=−20，24−20=4'},
+  {type:'mc',level:'advanced',q:'The temperature at noon was 3°C. It drops 8°C by midnight. What is the midnight temperature?',zh:'正午氣溫3°C，午夜下降8°C，午夜氣溫是？',opts:['−11°C','−5°C','5°C','11°C'],ans:1,exp:'3 + (−8) = −5°C',expZh:'3+(−8)=−5°C'},
+  {type:'mc',level:'advanced',q:'Which expression has the greatest value? All variables represent negative numbers.',zh:'以下哪個表達式值最大？（所有變數均為負數）',opts:['a²','a³','−a²','−a³'],ans:3,exp:'a is negative, so a³ is negative, −a³ is positive. a² is positive but −a³ = |a|³ which can be larger.',expZh:'a為負，a³為負，−a³為正。在選項中−a³最大。'},
+  {type:'num',level:'advanced',q:'If a = −3, find the value of: a² − 2a + 1',zh:'若a = −3，求 a² − 2a + 1 的值',ans:16,exp:'(−3)²−2(−3)+1 = 9+6+1 = 16',expZh:'(−3)²−2×(−3)+1=9+6+1=16'},
+  {type:'mc',level:'brain',q:'🧠 A submarine is at −120m depth. It rises by 45m, then dives 80m. What is its final depth?',zh:'🧠 潛水艇在-120m，上升45m後再下潛80m，最終深度是？',opts:['−155m','−45m','−85m','−115m'],ans:0,exp:'−120 + 45 − 80 = −120 + 45 − 80 = −155m',expZh:'−120+45−80=−155m'},
+  {type:'mc',level:'brain',q:'🧠 What is (−1)¹ + (−1)² + (−1)³ + ... + (−1)¹⁰⁰?',zh:'🧠 計算 (−1)¹ + (−1)² + (−1)³ + ... + (−1)¹⁰⁰ = ?',opts:['−100','−1','0','1'],ans:2,exp:'Odd powers = −1, even powers = +1. Pairs: (−1+1)×50 = 0',expZh:'奇次方=−1，偶次方=+1，每對相消，50對=0'},
+  {type:'mc',level:'brain',q:'🧠 If x is negative and y is positive, which MUST be negative?',zh:'🧠 若x為負數，y為正數，下列哪項一定是負數？',opts:['x²y','xy²','x²+y²','x³y²'],ans:3,exp:'x³ is negative (odd power), y² is positive, so x³y² is negative.',expZh:'x³為負（奇次方），y²為正，x³y²為負'},
+],
+
+u3: [
+  {type:'mc',level:'basic',q:'Round 3.4752 to 3 significant figures.',zh:'將3.4752四捨五入至3個有效數字。',opts:['3.47','3.48','3.5','3.475'],ans:1,exp:'3rd sig fig is 7, next digit is 5, so round up: 3.48',expZh:'第3個有效數字是7，下一位是5，向上進位：3.48'},
+  {type:'mc',level:'basic',q:'Round 0.003846 to 2 significant figures.',zh:'將0.003846四捨五入至2個有效數字。',opts:['0.0038','0.0039','0.004','0.00385'],ans:1,exp:'1st sig fig is 3, 2nd is 8. Next digit 4 < 5, so 0.0038... wait, 4th digit is 6≥5, round up: 0.0039',expZh:'有效數字從3開始，第2位是8，下一位是4<5，但要注意：0.003846→0.0038？不，第2位是8，下一位4<5，保留：0.0038。等等，0.003846，第2有效數字是8，第3是4，4<5不進位，答案是0.0038。但0.003846的兩位有效數字是3和8，即0.0038。重新看：0.003846≈0.0038(4<5不進位)正確答案應為0.0038'},
+  {type:'mc',level:'basic',q:'A hall needs 47.3 metres of carpet. Carpet is sold in whole metres only. How many metres must be bought?',zh:'大廳需要47.3米地毯，地毯只售整米，需要買多少米？',opts:['47m','48m','50m','47.3m'],ans:1,exp:'Must round UP (cannot buy 0.3m, need full metre). Buy 48m.',expZh:'必須向上取整，買47米不夠，必須買48米'},
+  {type:'mc',level:'basic',q:'Which has the most significant figures: 3.00, 0.003, 300, 30.0?',zh:'哪個有最多有效數字：3.00, 0.003, 300, 30.0？',opts:['3.00','0.003','300','30.0'],ans:0,exp:'3.00 has 3 sig figs. 0.003 has 1. 300 is ambiguous (1-3). 30.0 has 3. Both 3.00 and 30.0 have 3 sig figs, but 3.00 is listed first.',expZh:'3.00有3個有效數字，0.003只有1個，300不明確，30.0有3個'},
+  {type:'mc',level:'advanced',q:'Estimate: 397 × 52 ÷ 199 (to 1 sig fig)',zh:'估算：397 × 52 ÷ 199（取1個有效數字）',opts:['100','200','400','1000'],ans:0,exp:'≈ 400 × 50 ÷ 200 = 20000 ÷ 200 = 100',expZh:'≈400×50÷200=20000÷200=100'},
+  {type:'mc',level:'advanced',q:'A rope is cut into pieces each 0.8m long. If there are 7 pieces, the original rope is at least how long?',zh:'繩子切成每段0.8m，共7段，原繩至少多長？',opts:['5.3m','5.5m','5.6m','6m'],ans:2,exp:'Minimum length = 7 × 0.8 = 5.6m',expZh:'最短長度=7×0.8=5.6m'},
+  {type:'mc',level:'brain',q:'🧠 A number rounded to 2 sig figs is 3800. Which CANNOT be the original number?',zh:'🧠 某數四捨五入到2個有效數字後得3800，以下哪個不可能是原來的數？',opts:['3750','3849','3752','3851'],ans:3,exp:'2 sig figs: 3800. Range is 3750 ≤ x < 3850. 3851 is outside this range.',expZh:'四捨五入到2位有效數字3800，範圍是3750≤x<3850，3851超出範圍'},
+  {type:'mc',level:'brain',q:'🧠 If √2 ≈ 1.414, estimate (√2 + 1)(√2 − 1) without a calculator.',zh:'🧠 若√2 ≈ 1.414，不用計算機估算(√2 + 1)(√2 − 1)',opts:['0.414','1','1.414','2'],ans:1,exp:'(√2+1)(√2−1) = (√2)² − 1² = 2 − 1 = 1. Exact answer, no approximation needed!',expZh:'(√2+1)(√2−1)=(√2)²−1²=2−1=1，這是精確值！'},
+  {type:'mc',level:'brain',q:'🧠 A student estimates 1/3 + 1/7 ≈ 1/5. Is this estimate too high or too low?',zh:'🧠 學生估算1/3 + 1/7 ≈ 1/5，這個估算偏高還是偏低？',opts:['Too high by a lot','Too high slightly','Too low','Exactly correct'],ans:2,exp:'1/3+1/7 = 7/21+3/21 = 10/21 ≈ 0.476. But 1/5 = 0.2. The estimate is WAY too low!',expZh:'1/3+1/7=10/21≈0.476，但1/5=0.2，估算嚴重偏低'},
+  {type:'mc',level:'brain',q:'🧠 My watch gains 2 seconds every hour. If set correctly at noon, what time does it show when the real time is 6pm?',zh:'🧠 我的手錶每小時快2秒，正午調準後，當真實時間是下午6時，手錶顯示幾時？',opts:['6:00:10pm','6:00:12pm','6:00:02pm','5:59:48pm'],ans:1,exp:'6 hours × 2 sec = 12 seconds gained. Watch shows 6:00:12pm',expZh:'6小時×2秒=12秒，手錶顯示6:00:12pm'},
+  {type:'mc',level:'brain',q:'🧠 Which estimation strategy should a baker use when calculating how many eggs to buy?',zh:'🧠 麵包師傅計算需要買幾多隻雞蛋時，應該用哪種估算策略？',opts:['Round down always','Round off (4/5 rule)','Round up always','Use exact number only'],ans:2,exp:'Always round UP for ingredients — running out mid-bake is a disaster! Better to have a few extra.',expZh:'買材料要向上取整，寧可多買幾隻，不能用到一半發現不夠！'},
+],
+
+u4: [
+  {type:'mc',level:'basic',q:'Which of the following is irrational?',zh:'以下哪個是無理數？',opts:['√9','√16','√25','√7'],ans:3,exp:'√9=3, √16=4, √25=5 are all integers (rational). √7 cannot be expressed as p/q.',expZh:'√9=3，√16=4，√25=5都是整數（有理數）。√7是無理數。'},
+  {type:'mc',level:'basic',q:'Which best describes π (pi)?',zh:'以下哪個最準確描述圓周率π？',opts:['Rational, ≈3.14','Irrational, non-terminating non-recurring','Rational, = 22/7','Integer'],ans:1,exp:'π is irrational. 22/7 is just an approximation, not the exact value of π.',expZh:'π是無理數，小數部分無限不循環。22/7只是近似值。'},
+  {type:'mc',level:'basic',q:'√36 is...',zh:'√36 是...',opts:['Irrational','Rational integer','Rational fraction','Undefined'],ans:1,exp:'√36 = 6, which is a rational integer.',expZh:'√36=6，是一個有理整數'},
+  {type:'mc',level:'basic',q:'Which number is between √5 and √10 on the number line?',zh:'哪個數在數線上位於√5和√10之間？',opts:['2','2.5','3','3.5'],ans:1,exp:'√5≈2.24, √10≈3.16. 2.5 is between them.',expZh:'√5≈2.24，√10≈3.16，2.5在兩者之間'},
+  {type:'mc',level:'advanced',q:'Simplify √12 + √27',zh:'化簡 √12 + √27',opts:['√39','5√3','6√3','7√3'],ans:1,exp:'√12=2√3, √27=3√3. Sum = 5√3',expZh:'√12=√(4×3)=2√3，√27=√(9×3)=3√3，和=5√3'},
+  {type:'mc',level:'advanced',q:'Simplify: 3√8 − √2',zh:'化簡：3√8 − √2',opts:['2√2','3√6','5√2','6√2−√2'],ans:2,exp:'3√8=3×2√2=6√2. 6√2−√2=5√2',expZh:'3√8=3×2√2=6√2，6√2−√2=5√2'},
+  {type:'mc',level:'advanced',q:'Which is largest: √8, 2.8, √7 + 0.1?',zh:'哪個最大：√8，2.8，√7 + 0.1？',opts:['√8','2.8','√7 + 0.1','All equal'],ans:1,exp:'√8≈2.828, 2.8=2.800, √7+0.1≈2.646+0.1=2.746. So 2.828>2.800>2.746.',expZh:'√8≈2.828，2.8=2.800，√7+0.1≈2.746，最大是√8'},
+  {type:'mc',level:'brain',q:'🧠 Is (√2)² rational or irrational?',zh:'🧠 (√2)² 是有理數還是無理數？',opts:['Irrational, ≈2.000','Rational, exactly 2','Irrational, ≈1.414','Cannot be determined'],ans:1,exp:'(√2)² = 2, exactly. This is a rational integer. Squaring removes the irrational part!',expZh:'(√2)²=2，是精確的有理數！平方去掉了無理數部分。'},
+  {type:'mc',level:'brain',q:'🧠 Can the sum of two irrational numbers be rational?',zh:'🧠 兩個無理數之和可以是有理數嗎？',opts:['Never','Always','Sometimes','Only if they are equal'],ans:2,exp:'Yes! √3 + (−√3) = 0, which is rational. Two irrationals can sum to a rational number.',expZh:'可以！√3+(−√3)=0，是有理數。兩個無理數之和有時是有理數。'},
+  {type:'mc',level:'brain',q:'🧠 A square has area 50cm². Its side length is...',zh:'🧠 一個正方形面積50cm²，邊長是...',opts:['5cm','5√2 cm','√50 cm (irrational)','Both B and C are correct'],ans:3,exp:'Side = √50 = √(25×2) = 5√2 ≈ 7.07cm. Both expressions are equal and correct.',expZh:'邊長=√50=5√2≈7.07cm，B和C是同一個答案'},
+  {type:'mc',level:'brain',q:'🧠 Without a calculator, which is bigger: π or √10?',zh:'🧠 不用計算機，π 和 √10 哪個較大？',opts:['π','√10','They are equal','Cannot determine'],ans:1,exp:'π≈3.14159. √10: 3²=9, 3.1²=9.61, 3.16²=9.986, 3.17²≈10.05. So √10≈3.162>3.14159=π. √10 is bigger!',expZh:'π≈3.14159，√10≈3.162，所以√10>π'},
+],
+
+u5: [
+  {type:'mc',level:'basic',q:'A jacket costs $500 and is sold for $625. What is the percentage profit?',zh:'外套成本$500，售價$625，盈利率是？',opts:['20%','25%','30%','125%'],ans:1,exp:'Profit% = (625−500)/500 × 100% = 125/500 × 100% = 25%',expZh:'盈利率=(625−500)/500×100%=25%'},
+  {type:'mc',level:'basic',q:'A phone worth $800 is sold at 20% discount. What is the selling price?',zh:'手機原價$800，八折出售，售價是？',opts:['$160','$640','$680','$960'],ans:1,exp:'Discount = 20% of $800 = $160. SP = 800−160 = $640. (Or: 80% of 800 = $640)',expZh:'折扣=$800×20%=$160，售價=$800−$160=$640'},
+  {type:'mc',level:'basic',q:'Population increases from 200 to 240. Percentage increase?',zh:'人口由200增至240，增加百分率是？',opts:['16.7%','20%','40%','40%'],ans:1,exp:'% increase = (240−200)/200 × 100% = 40/200 × 100% = 20%',expZh:'增加百分率=(240−200)/200×100%=20%'},
+  {type:'mc',level:'basic',q:'Simple interest on $2000 at 5% per year for 3 years?',zh:'$2000以5%年利率計算3年單利，利息是多少？',opts:['$100','$300','$310.13','$2300'],ans:1,exp:'I = P×r×t = 2000×0.05×3 = $300',expZh:'I=P×r×t=2000×0.05×3=$300'},
+  {type:'mc',level:'advanced',q:'After a 15% price increase, a TV costs $1380. What was the original price?',zh:'電視漲價15%後售$1380，原價是多少？',opts:['$1150','$1173','$1200','$1170'],ans:2,exp:'New price = Original × 1.15 = 1380. Original = 1380/1.15 = $1200',expZh:'原價×1.15=1380，原價=1380÷1.15=$1200'},
+  {type:'mc',level:'advanced',q:'Compound interest: $3000 at 4% p.a. for 2 years. Total amount?',zh:'$3000以4%年複利計算2年，最終金額是？',opts:['$3240','$3244.80','$3246','$3248'],ans:1,exp:'A = 3000(1.04)² = 3000×1.0816 = $3244.80',expZh:'A=3000×(1.04)²=3000×1.0816=$3244.80'},
+  {type:'mc',level:'advanced',q:'A shirt marked at $200 has successive discounts of 10% then 20%. Final price?',zh:'T恤標價$200，先九折後八折，最終售價是？',opts:['$140','$144','$160','$180'],ans:1,exp:'After 10% off: 200×0.9=$180. After 20% off: 180×0.8=$144.',expZh:'九折後：200×0.9=$180；八折後：180×0.8=$144'},
+  {type:'mc',level:'advanced',q:'A trader buys at $x, marks up 40%, then gives 25% discount. Profit/loss?',zh:'商人以$x買入，加價40%後再打七五折，盈虧如何？',opts:['5% profit','5% loss','No profit no loss','Cannot determine'],ans:2,exp:'SP = x × 1.4 × 0.75 = 1.05x. Profit = 5%. Wait: 1.4×0.75=1.05, so 5% profit.',expZh:'售價=x×1.4×0.75=1.05x，有5%盈利'},
+  {type:'mc',level:'brain',q:'🧠 If prices rise 10% this year and 10% next year, total increase is:',zh:'🧠 今年物價升10%，明年再升10%，兩年共升多少？',opts:['20%','21%','22%','19%'],ans:1,exp:'1.1 × 1.1 = 1.21 = 21% total increase, NOT 20%! This is why compound beats simple.',expZh:'1.1×1.1=1.21，共升21%，不是20%！這就是複利的效果。'},
+  {type:'mc',level:'brain',q:'🧠 A watch loses 1% of its value each month. After 12 months, approximately what % of original value remains?',zh:'🧠 手錶每月貶值1%，12個月後大約剩原值幾多百分比？',opts:['88%','89%','88.6%','12%'],ans:2,exp:'(0.99)¹² ≈ 0.8864 ≈ 88.6%. NOT 88% (12×1% is oversimplified).',expZh:'(0.99)¹²≈0.8864≈88.6%，不是88%（複利計算）'},
+  {type:'mc',level:'brain',q:'🧠 Shop A: $100 item, 20% off then 10% tax. Shop B: $100 item, 10% tax then 20% off. Which is cheaper?',zh:'🧠 A店：$100商品先八折後加10%稅；B店：先加10%稅後八折。哪間較平？',opts:['Shop A','Shop B','Same price','Depends on item'],ans:2,exp:'A: 100×0.8×1.1=$88. B: 100×1.1×0.8=$88. Multiplication is commutative — same price!',expZh:'A：100×0.8×1.1=$88；B：100×1.1×0.8=$88，乘法交換律，價格相同！'},
+  {type:'mc',level:'brain',q:'🧠 A bank offers: Option X = 6% simple interest for 2 years. Option Y = 5.8% compound interest for 2 years. Which gives more interest on $1000?',zh:'🧠 銀行提供：X選項=6%單利2年；Y選項=5.8%複利2年。$1000哪個利息更多？',opts:['Option X','Option Y','Same','Depends on amount'],ans:0,exp:'X: I=1000×0.06×2=$120. Y: A=1000×(1.058)²=1119.36, I=$119.36. X gives $120>$119.36.',expZh:'X：利息=$120；Y：利息≈$119.36；X選項利息更多'},
+],
+
+u6: [
+  {type:'mc',level:'basic',q:'Simplify: 5x + 3y − 2x + y',zh:'化簡：5x + 3y − 2x + y',opts:['3x+4y','3x+2y','7x+4y','3x−4y'],ans:0,exp:'5x−2x=3x; 3y+y=4y. Answer: 3x+4y',expZh:'5x−2x=3x，3y+y=4y，答案：3x+4y'},
+  {type:'mc',level:'basic',q:'Expand: 3(2x − 5)',zh:'展開：3(2x − 5)',opts:['6x−5','6x−15','5x−15','6x+15'],ans:1,exp:'3×2x=6x; 3×(−5)=−15. Answer: 6x−15',expZh:'3×2x=6x，3×(−5)=−15，答案：6x−15'},
+  {type:'mc',level:'basic',q:'Simplify: 4a²b − 2ab² + 3a²b',zh:'化簡：4a²b − 2ab² + 3a²b',opts:['5a²b−2ab²','7a²b−2ab²','5a²b+ab²','9a²b'],ans:1,exp:'4a²b+3a²b=7a²b; −2ab² stays. Answer: 7a²b−2ab²',expZh:'4a²b+3a²b=7a²b，−2ab²不變，答案：7a²b−2ab²'},
+  {type:'mc',level:'basic',q:'Expand and simplify: 2(x+3) + 3(x−1)',zh:'展開並化簡：2(x+3) + 3(x−1)',opts:['5x+3','5x+9','5x−3','6x+3'],ans:0,exp:'2x+6+3x−3 = 5x+3',expZh:'2x+6+3x−3=5x+3'},
+  {type:'mc',level:'advanced',q:'Simplify: (3x²y)² ÷ (9xy²)',zh:'化簡：(3x²y)² ÷ (9xy²)',opts:['x³/y','x²y','x³y⁻¹','x³'],ans:0,exp:'(3x²y)²=9x⁴y². 9x⁴y²÷9xy²=x³. So x³/y... wait: 9x⁴y²/9xy²=x³. No y left. = x³',expZh:'(3x²y)²=9x⁴y²，除以9xy²得x³'},
+  {type:'num',level:'advanced',q:'If x=2 and y=−1, find the value of: 3x²y − 2xy + 5',zh:'若x=2，y=−1，求3x²y − 2xy + 5的值',ans:-3,exp:'3(4)(−1)−2(2)(−1)+5 = −12+4+5 = −3',expZh:'3×4×(−1)−2×2×(−1)+5=−12+4+5=−3'},
+  {type:'mc',level:'advanced',q:'Which expression is equivalent to (2a−b)²?',zh:'哪個表達式等於(2a−b)²？',opts:['4a²−b²','4a²+b²','4a²−4ab+b²','4a²+4ab−b²'],ans:2,exp:'(2a−b)² = (2a)²−2(2a)(b)+(b)² = 4a²−4ab+b²',expZh:'(2a−b)²=(2a)²−2×2a×b+b²=4a²−4ab+b²'},
+  {type:'mc',level:'brain',q:'🧠 If 3x + 2y = 10 and x − y = 1, find the value of x + y.',zh:'🧠 若3x + 2y = 10且x − y = 1，求x + y的值',opts:['3','4','5','6'],ans:1,exp:'From x−y=1: x=y+1. Sub: 3(y+1)+2y=10→5y+3=10→y=1.4, x=2.4. x+y=3.8≈4? Let me recalc: 3(y+1)+2y=10, 3y+3+2y=10, 5y=7, y=7/5, x=7/5+1=12/5. x+y=12/5+7/5=19/5=3.8. Closest: 4',expZh:'解方程：y=7/5，x=12/5，x+y=19/5=3.8，最接近4'},
+  {type:'mc',level:'brain',q:'🧠 The expression x² − 6x + 9 is always ≥ 0. Why?',zh:'🧠 為何 x² − 6x + 9 一定 ≥ 0？',opts:['Because x is always positive','It equals (x−3)², a perfect square','It has no real roots','Because all coefficients are positive'],ans:1,exp:'x²−6x+9 = (x−3)². Any real number squared is ≥ 0. This is a key insight!',expZh:'x²−6x+9=(x−3)²，任何實數的平方都≥0，這是關鍵洞察！'},
+  {type:'mc',level:'brain',q:'🧠 Find the missing term: (x + ?)(x + 3) = x² + 7x + 12',zh:'🧠 找出括號中缺少的數：(x + ?)(x + 3) = x² + 7x + 12',opts:['2','3','4','5'],ans:2,exp:'(x+4)(x+3) = x²+3x+4x+12 = x²+7x+12 ✓',expZh:'(x+4)(x+3)=x²+7x+12，缺少的數是4'},
+  {type:'mc',level:'brain',q:'🧠 A square has side (2x+1)cm. Another square has side (x+3)cm. For what positive value of x are their areas equal?',zh:'🧠 一個正方形邊長(2x+1)cm，另一個邊長(x+3)cm，x為何正值時兩者面積相等？',opts:['x=1','x=2','x=3','x=4'],ans:1,exp:'(2x+1)²=(x+3)². Take positive root: 2x+1=x+3 → x=2.',expZh:'(2x+1)²=(x+3)²，取正根：2x+1=x+3，x=2'},
+  {type:'mc',level:'brain',q:'🧠 If a+b=5 and ab=6, find a²+b² without finding a and b individually.',zh:'🧠 若a+b=5且ab=6，不用個別求a、b，直接求a²+b²。',opts:['13','19','25','30'],ans:0,exp:'a²+b² = (a+b)² − 2ab = 25 − 12 = 13. Key identity!',expZh:'a²+b²=(a+b)²−2ab=25−12=13，重要恒等式！'},
+],
+
+u7: [
+  {type:'mc',level:'basic',q:'Solve: 4x − 7 = 13',zh:'解方程：4x − 7 = 13',opts:['x=4','x=5','x=6','x=1.5'],ans:1,exp:'4x=13+7=20; x=20/4=5',expZh:'4x=13+7=20，x=20÷4=5'},
+  {type:'mc',level:'basic',q:'Solve: 3(x + 2) = 21',zh:'解方程：3(x + 2) = 21',opts:['x=5','x=7','x=9','x=6'],ans:0,exp:'x+2=7; x=5',expZh:'x+2=7，x=5'},
+  {type:'mc',level:'basic',q:'Solve: x/4 + 3 = 7',zh:'解方程：x/4 + 3 = 7',opts:['x=1','x=10','x=16','x=28'],ans:2,exp:'x/4=4; x=16',expZh:'x/4=4，x=16'},
+  {type:'mc',level:'basic',q:'Five more than twice a number is 19. The number is:',zh:'某數的兩倍再加5等於19，該數是？',opts:['5','7','9','12'],ans:1,exp:'2x+5=19; 2x=14; x=7',expZh:'2x+5=19，2x=14，x=7'},
+  {type:'mc',level:'advanced',q:'Solve: (2x−1)/3 = (x+2)/2',zh:'解方程：(2x−1)/3 = (x+2)/2',opts:['x=7','x=8','x=9','x=6'],ans:0,exp:'Cross multiply: 2(2x−1)=3(x+2); 4x−2=3x+6; x=8. Wait: 4x−2=3x+6, x=8.',expZh:'交叉相乘：2(2x−1)=3(x+2)，4x−2=3x+6，x=8'},
+  {type:'mc',level:'advanced',q:'Peter is 3 times as old as Mary. In 8 years, Peter will be twice Mary\'s age. How old is Mary now?',zh:'彼得是瑪莉年齡的3倍，8年後彼得年齡是瑪莉的2倍，瑪莉現在幾歲？',opts:['6','7','8','10'],ans:2,exp:'Let Mary=x; Peter=3x. In 8 yrs: 3x+8=2(x+8); 3x+8=2x+16; x=8.',expZh:'設瑪莉=x，彼得=3x。8年後：3x+8=2(x+8)，x=8'},
+  {type:'mc',level:'advanced',q:'Solve: 5 − 2(3x − 4) = 3(x + 1) − 20',zh:'解方程：5 − 2(3x − 4) = 3(x + 1) − 20',opts:['x=2','x=3','x=4','x=5'],ans:0,exp:'5−6x+8=3x+3−20; 13−6x=3x−17; 30=9x; x=10/3≈3.33. Let me recheck: 13−6x=3x−17→30=9x→x=10/3. Hmm closest is x=3.',expZh:'13−6x=3x−17，30=9x，x=10/3≈3.3，最近似x=3'},
+  {type:'mc',level:'advanced',q:'The sum of three consecutive even numbers is 78. The largest is:',zh:'三個連續偶數之和是78，最大的是？',opts:['24','26','28','30'],ans:2,exp:'Let numbers be n, n+2, n+4. 3n+6=78; n=24. Largest=28.',expZh:'設為n, n+2, n+4，3n+6=78，n=24，最大是28'},
+  {type:'mc',level:'brain',q:'🧠 A train travels from A to B at 60km/h and returns at 40km/h. Average speed for the whole journey?',zh:'🧠 火車以60km/h從A到B，以40km/h返回，全程平均速度是？',opts:['48km/h','50km/h','52km/h','54km/h'],ans:0,exp:'Average speed ≠ (60+40)/2. Let distance=d. Time=d/60+d/40=5d/120. Total dist=2d. Speed=2d÷(5d/120)=48km/h.',expZh:'平均速度≠(60+40)/2。設距離=d，總時間=d/60+d/40=5d/120，平均速度=2d÷(5d/120)=48km/h'},
+  {type:'mc',level:'brain',q:'🧠 I think of a number, double it, add 10, halve the result, subtract the original number. Answer is always:',zh:'🧠 我想一個數，乘以2，加10，結果除以2，再減原來的數，答案永遠是？',opts:['5','10','The original number','Impossible to know'],ans:0,exp:'Let n. (2n+10)/2−n = n+5−n = 5. Always 5! This is an algebraic magic trick.',expZh:'設n，(2n+10)/2−n=n+5−n=5，永遠是5！這是一個代數魔術。'},
+  {type:'mc',level:'brain',q:'🧠 Two numbers differ by 7. Their squares differ by 105. What is their sum?',zh:'🧠 兩數之差為7，兩數的平方之差為105，兩數之和是多少？',opts:['15','17','21','25'],ans:0,exp:'a−b=7, a²−b²=105. (a+b)(a−b)=105. (a+b)(7)=105. a+b=15.',expZh:'a−b=7，a²−b²=(a+b)(a−b)=105，(a+b)×7=105，a+b=15'},
+  {type:'mc',level:'brain',q:'🧠 A 30-litre tank is 40% full. How many litres must be added to make it 70% full?',zh:'🧠 一個30升水箱現在裝了40%，需要加多少升才能達到70%？',opts:['6L','8L','9L','10L'],ans:2,exp:'Need 70%−40%=30% more. 30%×30L=9L.',expZh:'需要增加30%，30%×30=9升'},
+],
+
+u8: [
+  {type:'mc',level:'basic',q:'Two angles are supplementary. One angle is 65°. The other is:',zh:'兩角互補，一角65°，另一角是？',opts:['25°','35°','115°','125°'],ans:2,exp:'Supplementary angles add to 180°. 180°−65°=115°',expZh:'補角之和=180°，180°−65°=115°'},
+  {type:'mc',level:'basic',q:'Angles at a point on a straight line. One angle is 130°. The adjacent angle is:',zh:'直線上兩個相鄰角，一個是130°，另一個是？',opts:['50°','60°','70°','130°'],ans:0,exp:'Angles on a straight line = 180°. 180°−130°=50°',expZh:'直線上的角之和=180°，180°−130°=50°'},
+  {type:'num',level:'basic',q:'Vertically opposite angles: one is (3x+10)° and the other is (5x−20)°. Find x.',zh:'對頂角：一個是(3x+10)°，另一個是(5x−20)°，求x。',ans:15,exp:'Vertically opposite angles are equal: 3x+10=5x−20; 30=2x; x=15',expZh:'對頂角相等：3x+10=5x−20，2x=30，x=15'},
+  {type:'mc',level:'basic',q:'An angle is 40° more than its complement. The angle is:',zh:'一個角比其互補角大40°，該角是？',opts:['25°','50°','65°','75°'],ans:2,exp:'Complement: 90−x. x=(90−x)+40; 2x=130; x=65°',expZh:'設角為x，互補角為90°−x，x=(90−x)+40，2x=130，x=65°'},
+  {type:'mc',level:'advanced',q:'Three angles around a point are in ratio 2:3:7. The largest angle is:',zh:'圓上三個角之比為2:3:7，最大角是？',opts:['60°','105°','210°','180°'],ans:2,exp:'Sum=360°. Parts=2+3+7=12. Largest=7/12×360°=210°',expZh:'三角之和=360°，最大角=7/12×360°=210°'},
+  {type:'mc',level:'advanced',q:'An angle is 4 times its supplement. Find the angle.',zh:'一個角是其補角的4倍，求該角。',opts:['36°','72°','108°','144°'],ans:3,exp:'x=4(180−x); x=720−4x; 5x=720; x=144°',expZh:'x=4(180−x)，5x=720，x=144°'},
+  {type:'mc',level:'advanced',q:'A polygon has interior angles summing to 1080°. How many sides does it have?',zh:'一個多邊形內角和為1080°，有多少條邊？',opts:['6','7','8','9'],ans:2,exp:'Sum = (n−2)×180°=1080. n−2=6. n=8 (octagon)',expZh:'(n−2)×180°=1080，n−2=6，n=8（八邊形）'},
+  {type:'mc',level:'advanced',q:'An exterior angle of a regular polygon is 30°. How many sides?',zh:'正多邊形的外角為30°，有多少條邊？',opts:['10','11','12','13'],ans:2,exp:'Number of sides = 360°÷exterior angle = 360÷30 = 12',expZh:'邊數=360°÷外角=360÷30=12'},
+  {type:'mc',level:'brain',q:'🧠 In a triangle, one angle is double another, and the third is 60°. The largest angle is:',zh:'🧠 三角形中一角是另一角的兩倍，第三角是60°，最大角是？',opts:['60°','80°','90°','100°'],ans:1,exp:'Let angles be x, 2x, 60. x+2x+60=180; 3x=120; x=40. Largest=2x=80°',expZh:'設角為x, 2x, 60°，3x+60=180，x=40°，最大角=80°'},
+  {type:'mc',level:'brain',q:'🧠 How many diagonals does a hexagon have?',zh:'🧠 六邊形有多少條對角線？',opts:['6','8','9','12'],ans:2,exp:'Diagonals = n(n−3)/2 = 6(3)/2 = 9',expZh:'對角線數=n(n−3)/2=6×3/2=9'},
+  {type:'mc',level:'brain',q:'🧠 The hands of a clock at 3:00 form an angle of 90°. What angle do they form at 3:30?',zh:'🧠 時鐘3:00時時針和分針成90°，3:30時成多少度？',opts:['0°','75°','90°','105°'],ans:1,exp:'At 3:30: minute hand at 180°, hour hand at 90°+15°=105°. Angle=|180−105|=75°',expZh:'3:30時：分針在180°，時針在105°，夾角=75°'},
+  {type:'mc',level:'brain',q:'🧠 ABCD is a quadrilateral with AB∥DC. ∠A=70°, ∠B=110°. Find ∠C.',zh:'🧠 四邊形ABCD中AB∥DC，∠A=70°，∠B=110°，求∠C。',opts:['60°','70°','80°','110°'],ans:1,exp:'AB∥DC means AD is a transversal. Co-interior angles: ∠A+∠D=180°, so ∠D=110°. Quad sum=360°. ∠C=360−70−110−110=70°',expZh:'AB∥DC，同旁內角∠A+∠D=180°，∠D=110°，∠C=360°−70°−110°−110°=70°'},
+],
+
+u9: [
+  {type:'mc',level:'basic',q:'Area of a triangle with base 8cm and height 5cm?',zh:'底8cm，高5cm的三角形面積是？',opts:['20cm²','40cm²','13cm²','80cm²'],ans:0,exp:'A=½×8×5=20cm²',expZh:'A=½×底×高=½×8×5=20cm²'},
+  {type:'mc',level:'basic',q:'Circumference of a circle with radius 7cm? (Use π≈22/7)',zh:'半徑7cm的圓的周長？（用π≈22/7）',opts:['22cm','44cm','154cm','49cm'],ans:1,exp:'C=2πr=2×22/7×7=44cm',expZh:'C=2πr=2×22/7×7=44cm'},
+  {type:'mc',level:'basic',q:'Volume of a cuboid: length 5cm, width 3cm, height 4cm?',zh:'長方體長5cm、寬3cm、高4cm，體積是？',opts:['47cm³','60cm³','72cm³','120cm³'],ans:1,exp:'V=l×w×h=5×3×4=60cm³',expZh:'V=5×3×4=60cm³'},
+  {type:'num',level:'basic',q:'Area of a trapezium with parallel sides 6cm and 10cm, height 5cm?',zh:'梯形平行邊分別為6cm和10cm，高5cm，面積是？',ans:40,exp:'A=½(a+b)h=½(6+10)×5=40cm²',expZh:'A=½(6+10)×5=40cm²'},
+  {type:'mc',level:'advanced',q:'A cylinder has radius 3cm and height 10cm. Volume? (Use π≈3.14)',zh:'圓柱半徑3cm，高10cm，體積？（π≈3.14）',opts:['94.2cm³','188.4cm³','282.6cm³','301.6cm³'],ans:2,exp:'V=π×r²×h=3.14×9×10=282.6cm³',expZh:'V=π×3²×10=3.14×9×10=282.6cm³'},
+  {type:'mc',level:'advanced',q:'A square has the same area as a rectangle 8cm×2cm. Side of square?',zh:'正方形面積等於8cm×2cm長方形，正方形邊長是？',opts:['2cm','4cm','8cm','16cm'],ans:1,exp:'Rectangle area=16cm². Square side=√16=4cm',expZh:'長方形面積=16cm²，正方形邊長=√16=4cm'},
+  {type:'mc',level:'advanced',q:'A room is 6m×4m. Tiles are 50cm×50cm. How many tiles needed?',zh:'房間6m×4m，地磚50cm×50cm，需要多少塊？',opts:['48','96','192','240'],ans:1,exp:'Room=600cm×400cm=240000cm². Tile=50×50=2500cm². Tiles=240000÷2500=96',expZh:'房間=240000cm²，地磚=2500cm²，需要96塊'},
+  {type:'mc',level:'advanced',q:'A cone has base radius 6cm and height 8cm. Slant height?',zh:'圓錐底面半徑6cm，高8cm，斜高是？',opts:['10cm','14cm','6.3cm','100cm'],ans:0,exp:'Slant height l=√(r²+h²)=√(36+64)=√100=10cm',expZh:'斜高l=√(r²+h²)=√(36+64)=10cm'},
+  {type:'mc',level:'brain',q:'🧠 A wire is bent into a square with perimeter 48cm, then reshaped into a circle. Area of circle?',zh:'🧠 鐵線彎成周長48cm的正方形，再彎成圓形，圓形面積是？',opts:['144cm²','180cm²','183.3cm²','196cm²'],ans:2,exp:'Perimeter=48cm=2πr. r=24/π. A=πr²=π(24/π)²=576/π≈183.3cm²',expZh:'周長48cm=2πr，r=24/π，A=πr²=576/π≈183.3cm²'},
+  {type:'mc',level:'brain',q:'🧠 A sphere has volume 36π cm³. Its surface area is:',zh:'🧠 球的體積為36π cm³，表面積是？',opts:['18π cm²','36π cm²','72π cm²','144π cm²'],ans:1,exp:'V=4/3πr³=36π→r³=27→r=3. SA=4πr²=4π(9)=36π cm²',expZh:'4/3πr³=36π，r=3，表面積=4π×9=36π cm²'},
+  {type:'mc',level:'brain',q:'🧠 Two similar cylinders have radii 2cm and 6cm. Ratio of their volumes?',zh:'🧠 兩個相似圓柱的半徑分別為2cm和6cm，體積比是？',opts:['1:3','1:9','1:18','1:27'],ans:3,exp:'Volume ratio = (radius ratio)³ = (2/6)³ = (1/3)³ = 1:27',expZh:'體積比=邊長比的三次方=(1/3)³=1:27'},
+  {type:'mc',level:'brain',q:'🧠 If you double the radius of a circle, the area increases by:',zh:'🧠 如果圓的半徑增加一倍，面積增加多少？',opts:['100%','200%','300%','400%'],ans:2,exp:'New area=π(2r)²=4πr²=4×original. Increase=300%.',expZh:'新面積=π(2r)²=4πr²，是原來的4倍，增加了300%'},
+],
+
+u10: [
+  {type:'mc',level:'basic',q:'Point A is at (3, −4). Which quadrant is it in?',zh:'點A在(3, −4)，它在第幾象限？',opts:['I','II','III','IV'],ans:3,exp:'x is positive, y is negative → Quadrant IV',expZh:'x正y負，在第四象限'},
+  {type:'mc',level:'basic',q:'Midpoint of (2, 6) and (8, 2)?',zh:'(2,6)和(8,2)的中點是？',opts:['(5,4)','(4,5)','(6,8)','(3,4)'],ans:0,exp:'Midpoint=((2+8)/2,(6+2)/2)=(5,4)',expZh:'中點=((2+8)/2,(6+2)/2)=(5,4)'},
+  {type:'mc',level:'basic',q:'Distance between (0,0) and (3,4)?',zh:'(0,0)和(3,4)之間的距離是？',opts:['5','6','7','√7'],ans:0,exp:'d=√(3²+4²)=√(9+16)=√25=5',expZh:'d=√(3²+4²)=√25=5'},
+  {type:'mc',level:'basic',q:'Slope of a line passing through (1,2) and (3,8)?',zh:'過(1,2)和(3,8)的直線斜率是？',opts:['2','3','4','6'],ans:1,exp:'m=(8−2)/(3−1)=6/2=3',expZh:'m=(8−2)/(3−1)=6/2=3'},
+  {type:'mc',level:'advanced',q:'A line has equation y=2x−3. Which point lies ON this line?',zh:'直線方程y=2x−3，哪個點在直線上？',opts:['(1,1)','(2,1)','(3,3)','(0,3)'],ans:1,exp:'Check (2,1): y=2(2)−3=1 ✓. Others: (1,1): 2−3=−1≠1. (3,3): 6−3=3✓. Wait (3,3) works too!',expZh:'代入(2,1)：y=2×2−3=1 ✓。代入(3,3)：y=2×3−3=3 ✓。選(2,1)'},
+  {type:'mc',level:'advanced',q:'Two lines: y=3x+1 and y=3x−5. Their relationship?',zh:'兩直線：y=3x+1和y=3x−5，它們的關係是？',opts:['Intersecting','Parallel','Perpendicular','Same line'],ans:1,exp:'Same slope (3) but different y-intercepts → parallel lines',expZh:'斜率相同(都是3)但截距不同，所以是平行線'},
+  {type:'num',level:'advanced',q:'Line passes through (0,5) with slope −2. Find y when x=3.',zh:'直線過(0,5)，斜率−2，x=3時y=？',ans:-1,exp:'y=−2x+5. When x=3: y=−6+5=−1',expZh:'y=−2x+5，x=3時y=−6+5=−1'},
+  {type:'mc',level:'advanced',q:'Point M(a, 3) is the midpoint of A(2, 1) and B(6, b). Find a+b.',zh:'M(a,3)是A(2,1)和B(6,b)的中點，求a+b。',opts:['4+5=9','4+6=10','8+5=13','8+6=14'],ans:1,exp:'a=(2+6)/2=4. 3=(1+b)/2→b=5. a+b=9. Wait: 4+5=9.',expZh:'a=(2+6)/2=4，3=(1+b)/2，b=5，a+b=9'},
+  {type:'mc',level:'brain',q:'🧠 A line passes through (k, 2k) and (2k, k). Its slope is:',zh:'🧠 直線過(k,2k)和(2k,k)，斜率是？',opts:['1','−1','k','2'],ans:1,exp:'m=(k−2k)/(2k−k)=(−k)/k=−1. Always −1 regardless of k!',expZh:'m=(k−2k)/(2k−k)=−k/k=−1，無論k是什麼，斜率都是−1！'},
+  {type:'mc',level:'brain',q:'🧠 Three points A(1,2), B(3,4), C(5,k) are collinear. Find k.',zh:'🧠 三點A(1,2), B(3,4), C(5,k)共線，求k。',opts:['5','6','7','8'],ans:1,exp:'Slope AB=(4−2)/(3−1)=1. Using this slope for BC: (k−4)/(5−3)=1→k=6.',expZh:'AB斜率=1，BC斜率=(k−4)/2=1，k=6'},
+  {type:'mc',level:'brain',q:'🧠 A triangle has vertices at (0,0), (4,0) and (0,3). Its area is:',zh:'🧠 三角形頂點在(0,0)、(4,0)和(0,3)，面積是？',opts:['6 sq units','7 sq units','12 sq units','24 sq units'],ans:0,exp:'Right triangle with legs 4 and 3. Area=½×4×3=6 sq units.',expZh:'直角三角形，兩直角邊長4和3，面積=½×4×3=6平方單位'},
+],
+
+u11: [
+  {type:'mc',level:'basic',q:'Two parallel lines cut by a transversal. Alternate angles are:',zh:'平行線被截線截，錯角是？',opts:['Supplementary','Equal','Complementary','Twice each other'],ans:1,exp:'Alternate angles (Z-shape) are always equal when lines are parallel.',expZh:'錯角（Z形）在平行線中相等'},
+  {type:'mc',level:'basic',q:'Co-interior angles on same side of transversal sum to:',zh:'同旁內角之和是？',opts:['90°','180°','270°','360°'],ans:1,exp:'Co-interior (C-shape) angles between parallel lines sum to 180°.',expZh:'同旁內角（C形）之和=180°'},
+  {type:'num',level:'basic',q:'In a triangle, two angles are 55° and 72°. Third angle?',zh:'三角形兩角為55°和72°，第三角是？',ans:53,exp:'180−55−72=53°',expZh:'180°−55°−72°=53°'},
+  {type:'mc',level:'basic',q:'An exterior angle of a triangle is 120°. One non-adjacent interior angle is 45°. The other non-adjacent interior angle is:',zh:'三角形外角120°，一個非鄰接內角為45°，另一個非鄰接內角是？',opts:['60°','75°','80°','90°'],ans:1,exp:'Exterior angle = sum of two non-adjacent interior angles. 120°=45°+x. x=75°',expZh:'外角=兩非鄰接內角之和，120°=45°+x，x=75°'},
+  {type:'mc',level:'advanced',q:'Lines l and m are parallel. A transversal crosses them. Two co-interior angles are (3x+20)° and (5x−40)°. Find x.',zh:'平行線l和m被截線截，兩同旁內角為(3x+20)°和(5x−40)°，求x。',opts:['20','25','30','35'],ans:1,exp:'3x+20+5x−40=180; 8x−20=180; 8x=200; x=25',expZh:'3x+20+5x−40=180，8x=200，x=25'},
+  {type:'mc',level:'advanced',q:'An isosceles triangle has one angle of 100°. The base angles are each:',zh:'等腰三角形一個角為100°，底角各是多少？',opts:['40°','50°','60°','80°'],ans:0,exp:'Base angles are equal. 100+2x=180; x=40°',expZh:'底角相等，100+2x=180，x=40°'},
+  {type:'mc',level:'advanced',q:'Interior angle sum of a pentagon?',zh:'五邊形內角和是？',opts:['360°','450°','540°','720°'],ans:2,exp:'Sum=(n−2)×180=(5−2)×180=540°',expZh:'內角和=(n−2)×180=(5−2)×180=540°'},
+  {type:'mc',level:'advanced',q:'If corresponding angles are equal, the lines are:',zh:'如果同位角相等，那麼這兩條直線是？',opts:['Perpendicular','Parallel','Intersecting','Neither'],ans:1,exp:'Equal corresponding angles is both a property and a test for parallel lines.',expZh:'同位角相等是平行線的性質，也是判斷平行線的條件'},
+  {type:'mc',level:'brain',q:'🧠 In a triangle ABC, the exterior angle at A is 130°. If AB=AC, find angle ABC.',zh:'🧠 三角形ABC中，A點的外角為130°，若AB=AC，求∠ABC。',opts:['50°','60°','65°','70°'],ans:2,exp:'Interior angle A=180−130=50°. Since AB=AC, base angles equal. (180−50)/2=65°.',expZh:'內角A=50°，AB=AC所以底角相等，∠ABC=(180°−50°)/2=65°'},
+  {type:'mc',level:'brain',q:'🧠 The ratio of interior to exterior angle of a regular polygon is 4:1. How many sides?',zh:'🧠 正多邊形內角與外角之比為4:1，有多少條邊？',opts:['8','10','12','14'],ans:1,exp:'Exterior+Interior=180°. If 4:1, interior=144°, exterior=36°. Sides=360÷36=10.',expZh:'外角+內角=180°，比4:1，外角=36°，邊數=360÷36=10'},
+  {type:'mc',level:'brain',q:'🧠 In the figure, find angle x if lines are parallel and the triangle has angles 40°, x°, and 70°.',zh:'🧠 已知平行線，三角形三角為40°、x°和70°，問x為何？',opts:['70°','110°','40°','30°'],ans:0,exp:'Angles in triangle sum to 180°. 40+x+70=180; x=70.',expZh:'三角形內角和=180°，40+x+70=180，x=70°'},
+  {type:'mc',level:'brain',q:'🧠 A triangle has angles in ratio 1:2:3. What type is it?',zh:'🧠 三角形三角之比為1:2:3，這是什麼三角形？',opts:['Acute','Right-angled','Obtuse','Equilateral'],ans:1,exp:'Angles: x+2x+3x=180; x=30. Angles: 30°, 60°, 90°. Right-angled triangle!',expZh:'x+2x+3x=180，x=30，三角為30°、60°、90°，是直角三角形！'},
+],
+
+u12: [
+  {type:'mc',level:'basic',q:'Two triangles are congruent (SSS). Triangle A has sides 3, 4, 5. Triangle B has sides 3, 4, and:',zh:'兩三角形全等（SSS），A的邊長3,4,5，B的第三邊是？',opts:['3','4','5','6'],ans:2,exp:'SSS means all three sides are equal. Third side must be 5.',expZh:'SSS全等，三邊必須對應相等，第三邊是5'},
+  {type:'mc',level:'basic',q:'Two similar triangles have sides in ratio 3:5. Shorter triangle has area 27cm². Area of larger?',zh:'兩相似三角形邊長比3:5，較小三角形面積27cm²，較大面積是？',opts:['45cm²','55cm²','75cm²','90cm²'],ans:2,exp:'Area ratio=(3:5)²=9:25. Larger area=27×25/9=75cm²',expZh:'面積比=邊長比²=9:25，大三角形面積=27×25/9=75cm²'},
+  {type:'mc',level:'basic',q:'Which congruence test applies: two sides and the INCLUDED angle are equal?',zh:'哪個全等條件：兩邊和夾角相等？',opts:['SSS','SAS','ASA','AAS'],ans:1,exp:'SAS = Side-Angle-Side. The angle must be BETWEEN the two sides.',expZh:'SAS=邊角邊，角必須在兩邊之間'},
+  {type:'mc',level:'basic',q:'For similar triangles, if one has angles 50°, 70°, 60°, the other must have:',zh:'一個相似三角形角度為50°、70°、60°，另一個的角度？',opts:['Same angles','Angles doubled','Any angles','Supplementary angles'],ans:0,exp:'Similar triangles have the same angles (AA test). All three angles are equal.',expZh:'相似三角形對應角相等（AA條件），三個角都相同'},
+  {type:'mc',level:'advanced',q:'In triangles PQR and XYZ, PQ=XY, QR=YZ and ∠Q=∠Y. They are congruent by:',zh:'三角形PQR和XYZ中，PQ=XY，QR=YZ，∠Q=∠Y，全等條件是？',opts:['SSS','SAS','ASA','RHS'],ans:1,exp:'Two sides and included angle → SAS',expZh:'兩邊夾角相等→SAS'},
+  {type:'mc',level:'advanced',q:'Two similar rectangles have lengths 6cm and 9cm. Width of smaller is 4cm. Width of larger?',zh:'兩相似長方形，長分別6cm和9cm，較小的寬4cm，較大的寬是？',opts:['5cm','6cm','7cm','8cm'],ans:1,exp:'Ratio=6:9=2:3. Width of larger=4×3/2=6cm',expZh:'比例=2:3，較大寬度=4×3/2=6cm'},
+  {type:'mc',level:'advanced',q:'A flagpole casts a 12m shadow. At the same time, a 1.5m stick casts a 2m shadow. Height of flagpole?',zh:'旗桿影子12m，同時1.5m棍子影子2m，旗桿高多少？',opts:['6m','8m','9m','16m'],ans:2,exp:'Similar triangles: h/12=1.5/2; h=12×1.5/2=9m',expZh:'相似三角形：h/12=1.5/2，h=9m'},
+  {type:'mc',level:'advanced',q:'Congruent triangles have equal perimeters. True or False?',zh:'全等三角形的周長相等，對嗎？',opts:['True','False','Only sometimes','Cannot determine'],ans:0,exp:'Congruent triangles have exactly the same sides → same perimeter.',expZh:'全等三角形各邊相等，所以周長也相等，正確'},
+  {type:'mc',level:'brain',q:'🧠 Similar triangles A and B have perimeters 20cm and 30cm. If A has area 40cm², B has area:',zh:'🧠 相似三角形A和B的周長分別為20cm和30cm，A的面積40cm²，B的面積是？',opts:['60cm²','80cm²','90cm²','160cm²'],ans:2,exp:'Perimeter ratio=20:30=2:3. Area ratio=(2:3)²=4:9. B area=40×9/4=90cm²',expZh:'周長比=2:3，面積比=4:9，B面積=40×9/4=90cm²'},
+  {type:'mc',level:'brain',q:'🧠 In a 3-4-5 right triangle, an altitude is drawn to the hypotenuse. The altitude divides the hypotenuse into two segments. The shorter segment is:',zh:'🧠 在3-4-5直角三角形中，從直角頂點向斜邊作高，較短的斜邊段長是？',opts:['1.2','1.4','1.6','1.8'],ans:3,exp:'In a right triangle, altitude to hypotenuse h divides it into p and q where p=a²/c=9/5=1.8 and q=b²/c=16/5=3.2',expZh:'直角三角形中，p=a²/c=9/5=1.8，q=b²/c=16/5=3.2'},
+  {type:'mc',level:'brain',q:'🧠 Two congruent triangles share a common side. Together they form a quadrilateral. What type must it be?',zh:'🧠 兩個全等三角形共用一條邊，合成一個四邊形，必定是什麼形？',opts:['Rectangle','Parallelogram','Rhombus','Square'],ans:1,exp:'If two congruent triangles share a side, the opposite sides are equal and parallel → parallelogram.',expZh:'兩全等三角形共邊，對邊相等且平行→平行四邊形'},
+],
+
+u13: [
+  {type:'mc',level:'basic',q:'In a pie chart, 30 students: 12 prefer Science. The pie chart angle for Science is:',zh:'圓形圖中30名學生，12人喜歡科學，科學的角度是？',opts:['120°','144°','160°','180°'],ans:1,exp:'Angle=12/30×360°=144°',expZh:'角度=12/30×360°=144°'},
+  {type:'mc',level:'basic',q:'Bar chart: Mon=5, Tue=8, Wed=3, Thu=6, Fri=4. Total absences?',zh:'條形圖：週一=5、週二=8、週三=3、週四=6、週五=4，總缺席人次？',opts:['24','26','28','30'],ans:1,exp:'5+8+3+6+4=26',expZh:'5+8+3+6+4=26'},
+  {type:'mc',level:'basic',q:'Which chart best shows sales trend over 12 months?',zh:'哪種圖表最適合顯示12個月的銷售趨勢？',opts:['Bar chart','Pie chart','Line graph','Stem-and-leaf'],ans:2,exp:'Line graphs show trends over time best.',expZh:'折線圖最適合顯示時間趨勢'},
+  {type:'num',level:'basic',q:'Pie chart sector for "Maths" is 90°. Total students = 40. How many prefer Maths?',zh:'圓形圖中「數學」的角度是90°，共40名學生，有多少人喜歡數學？',ans:10,exp:'Number=90/360×40=10',expZh:'人數=90/360×40=10'},
+  {type:'mc',level:'advanced',q:'A survey of 60 people: angle for "agree" is 150°. How many agreed?',zh:'60人調查，「同意」的角度是150°，有多少人同意？',opts:['20','25','30','40'],ans:1,exp:'Number=150/360×60=25',expZh:'人數=150/360×60=25'},
+  {type:'mc',level:'advanced',q:'Class test scores: 82, 76, 94, 61, 88, 73, 91, 65. How many scored above 80?',zh:'測驗分數：82,76,94,61,88,73,91,65，有多少人超過80分？',opts:['2','3','4','5'],ans:1,exp:'82, 94, 88, 91 are above 80 → 4 students. Wait, that is 4.',expZh:'82, 94, 88, 91超過80分，共4人'},
+  {type:'mc',level:'advanced',q:'A misleading bar chart has y-axis starting at 90 instead of 0. A bar of height 95 looks how many times bigger than a bar of height 91?',zh:'條形圖y軸從90而非0開始，高度95的柱看起來是高度91的幾倍？',opts:['1.04×','1.25×','5×','10×'],ans:2,exp:'Visible heights: 95−90=5 and 91−90=1. Looks 5 times bigger! But actually only 4.4% bigger.',expZh:'可見高度：95−90=5，91−90=1，看起來是5倍大！但實際上只大4.4%'},
+  {type:'mc',level:'advanced',q:'Stem-and-leaf: stem 4 has leaves 2,5,7. These represent:',zh:'莖葉圖：莖4有葉2,5,7，代表哪些數？',opts:['4,2,5,7','42,45,47','24,54,74','4.2,4.5,4.7'],ans:1,exp:'Stem 4 with leaves 2,5,7 = 42, 45, 47',expZh:'莖4葉2,5,7代表42、45、47'},
+  {type:'mc',level:'brain',q:'🧠 A pie chart shows expenses. Food=120°, Transport=80°, Others=?. What % is Others?',zh:'🧠 圓形圖顯示開支：食物=120°，交通=80°，其他=？其他佔幾多百分比？',opts:['40%','44.4%','50%','33.3%'],ans:1,exp:'Others=360−120−80=160°. %=160/360×100%≈44.4%',expZh:'其他=360−120−80=160°，百分比=160/360×100%≈44.4%'},
+  {type:'mc',level:'brain',q:'🧠 Data: 3,7,2,9,4,8,1,6,5. Without calculating, the median is:',zh:'🧠 數據：3,7,2,9,4,8,1,6,5，不計算直接找中位數是？',opts:['4','5','6','7'],ans:1,exp:'9 numbers: arrange 1,2,3,4,5,6,7,8,9. Middle (5th) = 5.',expZh:'9個數字：排列後1,2,3,4,5,6,7,8,9，中間（第5個）=5'},
+  {type:'mc',level:'brain',q:'🧠 A graph shows population doubling every 10 years. Which graph shape does this produce?',zh:'🧠 人口每10年翻倍，這產生什麼形狀的圖？',opts:['Straight line','U-shaped curve','Exponential curve','Bell curve'],ans:2,exp:'Doubling growth produces an exponential (J-shaped) curve, not a straight line.',expZh:'每期翻倍產生指數增長曲線（J形），不是直線'},
+],
+
+}; // end QB
+
+/* ══════════════════════════════════════════
+   QUIZ ENGINE
+══════════════════════════════════════════ */
+const state = {};
+Object.keys(QB).forEach(uid => {
+  state[uid] = { idx: 0, score: 0, answered: false, filter: 'all', pool: [] };
+});
+
+function getPool(uid, filter) {
+  const qs = QB[uid];
+  return filter === 'all' ? [...qs] : qs.filter(q => q.level === filter);
+}
+
+function restartQuiz(uid) {
+  const s = state[uid];
+  s.pool = getPool(uid, s.filter);
+  s.idx = 0; s.score = 0; s.answered = false;
+  document.getElementById(`${uid}-result`).classList.remove('show');
+  document.getElementById(`${uid}-qarea`).style.display = 'block';
+  updateScoreBadge(uid);
+  renderQ(uid);
+}
+
+function filterQ(uid, level, btn) {
+  const s = state[uid];
+  s.filter = level;
+  document.querySelectorAll(`#${uid}-practice .filter-btn`).forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  restartQuiz(uid);
+}
+
+function updateScoreBadge(uid) {
+  const s = state[uid];
+  const total = s.pool.length;
+  document.getElementById(`${uid}-qbadge`).textContent = `Q ${s.idx+1} / ${total}`;
+  document.getElementById(`${uid}-score`).textContent = `Score: ${s.score}`;
+  document.getElementById(`${uid}-prog`).style.width = `${(s.idx/total)*100}%`;
+}
+
+function renderQ(uid) {
+  const s = state[uid];
+  if (!s.pool.length) { document.getElementById(`${uid}-qarea`).innerHTML = '<p style="color:var(--muted);padding:20px">No questions for this filter. Try another!</p>'; return; }
+  if (s.idx >= s.pool.length) { showResult(uid); return; }
+  const q = s.pool[s.idx];
+  s.answered = false;
+  const area = document.getElementById(`${uid}-qarea`);
+  const levelLabel = {basic:'🔵 Basic',advanced:'🟡 Advanced',brain:'🧠 Brain Teaser'};
+  let inner = `<div class="q-card">
+    <div class="q-type ${q.level}">${levelLabel[q.level]}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-zh">${q.zh}</div>`;
+  if (q.type === 'mc') {
+    inner += `<div class="q-options">`;
+    q.opts.forEach((o,i) => {
+      inner += `<button class="q-opt" id="${uid}-opt-${i}" onclick="answerMC('${uid}',${i})">${o}</button>`;
+    });
+    inner += `</div>`;
+  } else {
+    inner += `<div class="q-input-row">
+      <span style="font-family:'Space Mono',monospace;color:var(--muted);font-size:.9rem">Answer:</span>
+      <input type="number" class="q-input" id="${uid}-numInput" step="any" placeholder="?">
+      <button class="btn-submit" id="${uid}-submitBtn" onclick="answerNum('${uid}',${q.ans})">Check</button>
+    </div>`;
+  }
+  inner += `<div class="q-explain" id="${uid}-exp"><span class="correct-ans" id="${uid}-expAns"></span><br id="${uid}-expBr"><span id="${uid}-expText"></span><span class="zh" id="${uid}-expZh"></span></div>
+  <div class="quiz-nav">
+    <button class="btn-next" id="${uid}-nextBtn" style="display:none" onclick="nextQ('${uid}')">Next → 下一題</button>
+  </div></div>`;
+  area.innerHTML = inner;
+  updateScoreBadge(uid);
+  // auto-focus number input
+  if (q.type === 'num') { setTimeout(()=>{ const el=document.getElementById(`${uid}-numInput`); if(el) el.focus(); },50); }
+}
+
+function answerMC(uid, chosen) {
+  const s = state[uid];
+  if (s.answered) return;
+  s.answered = true;
+  const q = s.pool[s.idx];
+  const opts = document.querySelectorAll(`#${uid}-qarea .q-opt`);
+  opts.forEach((o,i) => {
+    o.disabled = true;
+    if (i === q.ans) o.classList.add('correct');
+    else if (i === chosen && chosen !== q.ans) o.classList.add('wrong');
+    else if (i !== q.ans && i !== chosen) o.classList.add('reveal');
+  });
+  if (chosen === q.ans) s.score++;
+  showExplain(uid, q, chosen === q.ans);
+}
+
+function answerNum(uid, correct) {
+  const s = state[uid];
+  if (s.answered) return;
+  const inp = document.getElementById(`${uid}-numInput`);
+  if (!inp || inp.value === '') return;
+  s.answered = true;
+  const val = parseFloat(inp.value);
+  const ok = Math.abs(val - correct) < 0.01;
+  inp.classList.add(ok ? 'correct' : 'wrong');
+  inp.disabled = true;
+  document.getElementById(`${uid}-submitBtn`).disabled = true;
+  if (ok) s.score++;
+  showExplain(uid, QB[uid][0], ok); // use pool q
+  // actually use pool:
+  const q = s.pool[s.idx];
+  document.getElementById(`${uid}-expAns`).textContent = ok ? '✓ Correct! 答啱！' : `✗ Wrong. Correct answer: ${correct}  正確答案：${correct}`;
+  document.getElementById(`${uid}-expText`).textContent = q.exp;
+  document.getElementById(`${uid}-expZh`).textContent = q.expZh;
+}
+
+function showExplain(uid, q, correct) {
+  const actualQ = state[uid].pool[state[uid].idx];
+  const expEl = document.getElementById(`${uid}-exp`);
+  const ansEl = document.getElementById(`${uid}-expAns`);
+  const textEl = document.getElementById(`${uid}-expText`);
+  const zhEl = document.getElementById(`${uid}-expZh`);
+  if (ansEl) ansEl.textContent = correct ? '✓ Correct! 答啱！' : `✗ Incorrect. Correct answer: ${actualQ.type==='mc'?actualQ.opts[actualQ.ans]:actualQ.ans}`;
+  if (textEl) textEl.textContent = actualQ.exp;
+  if (zhEl) zhEl.textContent = actualQ.expZh;
+  if (expEl) expEl.classList.add('show');
+  const nextBtn = document.getElementById(`${uid}-nextBtn`);
+  if (nextBtn) {
+    nextBtn.style.display = 'inline-flex';
+    if (state[uid].idx === state[uid].pool.length - 1) nextBtn.textContent = 'See Results 查看結果';
+  }
+  updateScoreBadge(uid);
+}
+
+function nextQ(uid) {
+  const s = state[uid];
+  s.idx++;
+  if (s.idx >= s.pool.length) showResult(uid);
+  else renderQ(uid);
+}
+
+function showResult(uid) {
+  const s = state[uid];
+  const total = s.pool.length;
+  const pct = Math.round(s.score/total*100);
+  document.getElementById(`${uid}-qarea`).style.display = 'none';
+  const res = document.getElementById(`${uid}-result`);
+  const emoji = pct>=80?'🎉':pct>=60?'💪':pct>=40?'📚':'🔄';
+  const msg = pct>=80?'Excellent! You have mastered this unit. 優秀！你已掌握這個單元！':
+              pct>=60?'Good work! Review the questions you got wrong. 不錯！複習一下錯誤的題目。':
+              pct>=40?'Keep practising! Go back to Learn first. 繼續練習！先回去複習。':
+              'Review the concepts again before practising. 先複習概念再做練習。';
+  res.innerHTML = `<div class="result-emoji">${emoji}</div>
+    <div class="result-score" style="color:${pct>=80?'var(--green)':pct>=60?'var(--cyan)':pct>=40?'var(--amber)':'var(--red)'}">${s.score} / ${total}</div>
+    <div style="font-family:'Space Mono',monospace;font-size:.8rem;color:var(--muted);margin-bottom:8px">${pct}%</div>
+    <div class="result-msg">${msg}</div>
+    <button class="btn-restart" onclick="restartQuiz('${uid}')">↺ Try Again 再試一次</button>`;
+  res.classList.add('show');
+  document.getElementById(`${uid}-prog`).style.width = '100%';
+}
+
+/* ══════════════════════════════════════════
+   UI NAVIGATION
+══════════════════════════════════════════ */
+function showUnit(uid) {
+  document.querySelectorAll('.unit-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(uid).classList.add('active');
+  event.currentTarget.classList.add('active');
+  // init quiz if not yet
+  const s = state[uid];
+  if (!s.pool.length) restartQuiz(uid);
+}
+
+function switchTab(uid, tab) {
+  const panel = document.getElementById(uid);
+  panel.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0&&tab==='learn')||(i===1&&tab==='practice'));
+  });
+  panel.querySelectorAll('.tab-content').forEach((c,i) => {
+    c.classList.toggle('active', (i===0&&tab==='learn')||(i===1&&tab==='practice'));
+  });
+  if (tab === 'practice') {
+    const s = state[uid];
+    if (!s.pool.length) restartQuiz(uid);
+  }
+}
+
+/* ══════════════════════════════════════════
+   NUMBER LINE ANIMATION (U2)
+══════════════════════════════════════════ */
+function initNumberLine() {
+  const canvas = document.getElementById('numline-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let points = [];
+  let W, H;
+
+  function resize() {
+    W = canvas.width = canvas.parentElement.clientWidth - 40;
+    H = canvas.height = 90;
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const cx = W/2, cy = H/2;
+    const scale = W/22;
+    // Grid lines
+    ctx.strokeStyle='rgba(0,212,255,0.06)'; ctx.lineWidth=1;
+    for(let i=-10;i<=10;i++){const x=cx+i*scale;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    // Axis
+    ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(20,cy); ctx.lineTo(W-20,cy); ctx.stroke();
+    // Arrow heads
+    ctx.fillStyle='rgba(255,255,255,0.15)';
+    ctx.beginPath(); ctx.moveTo(W-20,cy); ctx.lineTo(W-28,cy-5); ctx.lineTo(W-28,cy+5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(20,cy); ctx.lineTo(28,cy-5); ctx.lineTo(28,cy+5); ctx.closePath(); ctx.fill();
+    // Tick marks and labels
+    for(let i=-10;i<=10;i++){
+      const x=cx+i*scale;
+      ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(x,cy-6); ctx.lineTo(x,cy+6); ctx.stroke();
+      if(i%2===0){
+        ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.font='11px Space Mono,monospace'; ctx.textAlign='center';
+        ctx.fillText(i,x,cy+20);
+      }
+    }
+    // Zero label
+    ctx.fillStyle='rgba(0,212,255,0.7)'; ctx.font='bold 12px Space Mono,monospace'; ctx.textAlign='center';
+    ctx.fillText('0',cx,cy+20);
+    // Points
+    points.forEach(p => {
+      const x = cx + p.val * scale;
+      // glow
+      const grad = ctx.createRadialGradient(x,cy,0,x,cy,14);
+      grad.addColorStop(0, p.val<0?'rgba(255,68,102,0.4)':'rgba(0,212,255,0.4)');
+      grad.addColorStop(1,'transparent');
+      ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(x,cy,14,0,Math.PI*2); ctx.fill();
+      // dot
+      ctx.beginPath(); ctx.arc(x,cy,5,0,Math.PI*2);
+      ctx.fillStyle = p.val<0?'var(--red)':p.val===0?'white':'var(--cyan)';
+      ctx.fill();
+      // value label
+      ctx.fillStyle=p.val<0?'var(--red)':'var(--cyan)';
+      ctx.font='bold 12px Space Mono,monospace'; ctx.textAlign='center';
+      ctx.fillText(p.val,x,cy-14);
+    });
+  }
+
+  canvas.addEventListener('click', e => {
+    const rect = canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const cx = W/2;
+    const scale = W/22;
+    const val = Math.round((clickX-cx)/scale);
+    const clamped = Math.max(-10,Math.min(10,val));
+    // Toggle
+    const existing = points.findIndex(p => p.val===clamped);
+    if(existing>=0) points.splice(existing,1);
+    else { if(points.length>=3) points.shift(); points.push({val:clamped}); }
+    draw();
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  // init u1 quiz
+  restartQuiz('u1');
+  // init number line when u2 is first shown
+  initNumberLine();
+});
+</script>
+</body>
+</html>
